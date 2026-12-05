@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_surface"
+    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+    <LinearLayout android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:includeFontPadding="false" android:text="@string/widget_name" android:maxLines="1"
+            android:ellipsize="end" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/forest" />
+        <TextView android:id="@+id/widget_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:includeFontPadding="false" android:textSize="12sp" android:textColor="@color/muted"/>
+    </LinearLayout>
+    <TextView android:id="@+id/widget_summary" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:includeFontPadding="false" android:layout_marginTop="3dp" android:text="@string/widget_initial"
+        android:maxLines="2" android:ellipsize="end" android:textSize="13sp" android:textColor="@color/ink"/>
+    <TextView android:id="@+id/widget_task1" style="@style/WidgetTask" />
+    <TextView android:id="@+id/widget_task2" style="@style/WidgetTask" />
+    <TextView android:id="@+id/widget_task3" style="@style/WidgetTask" />
+    <TextView android:id="@+id/widget_task4" style="@style/WidgetTask" />
+    <TextView android:id="@+id/widget_task5" style="@style/WidgetTask" />
+    <TextView android:id="@+id/widget_foot" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:includeFontPadding="false" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end"
+        android:textSize="11sp" android:textColor="@color/muted" android:visibility="gone"/>
+</LinearLayout>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">今日复习</string>
+    <string name="widget_description">按日期显示复习任务和完成数，点按打开每日计划</string>
+    <string name="widget_initial">点开课间，载入复习计划</string>
+    <string name="widget_expired">点开课间，更新今天的安排</string>
+    <string name="widget_empty">今天没有复习安排</string>
+    <string name="widget_progress">已完成 %1$d / %2$d</string>
+    <string name="widget_finished">全部完成 %1$d / %1$d</string>
+    <string name="widget_checked">上次读取 %1$s</string>
+    <string name="widget_more">另有 %1$d 项</string>
+    <string name="widget_foot">%1$s · %2$s</string>
+    <style name="WidgetTask">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+</resources>

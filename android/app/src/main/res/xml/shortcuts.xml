@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="desk" android:shortcutShortLabel="@string/desk">
+        <intent android:action="com.weilizhe8.kejian.DESK"
+            android:targetPackage="com.weilizhe8.kejian"
+            android:targetClass="com.weilizhe8.kejian.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="calendar" android:shortcutShortLabel="@string/calendar">
+        <intent android:action="com.weilizhe8.kejian.CALENDAR"
+            android:targetPackage="com.weilizhe8.kejian"
+            android:targetClass="com.weilizhe8.kejian.MainActivity" />
+    </shortcut>
+</shortcuts>

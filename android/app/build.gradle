@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.weilizhe8.kejian'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'com.weilizhe8.kejian'
+        minSdk 23
+        targetSdk 35
+        versionCode 3
+        versionName '1.0.2'
+    }
+}

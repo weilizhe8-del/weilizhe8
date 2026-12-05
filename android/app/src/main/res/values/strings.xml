@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">课间</string>
+    <string name="desk">每日计划</string>
+    <string name="calendar">月历</string>
+    <string name="loading">正在打开工作台</string>
+    <string name="unavailable">暂时打不开工作台</string>
+    <string name="retry_message">请检查网络后重试，也可以用浏览器打开。</string>
+    <string name="retry">重新连接</string>
+    <string name="browser">用浏览器打开</string>
+    <string name="no_browser">手机上没有可用的浏览器</string>
+    <string name="no_picker">手机上没有可用的文件选择器</string>
+    <string name="download_title">在浏览器中下载</string>
+    <string name="export_message">待工作台显示「账号已同步」后，用同一账号在浏览器的「收件箱」中点「导出 JSON」。</string>
+    <string name="download_message">此文件可以在手机浏览器中下载。</string>
+    <color name="paper">#E7F2F3</color>
+    <color name="ink">#182E29</color>
+    <color name="muted">#50645B</color>
+    <color name="forest">#24594D</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/forest</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>
