@@ -1,0 +1,180 @@
+/* Desktop-only visual polish and restrained micro-motion (prefers-reduced-motion safe). */
+@media screen and (min-width: 701px) {
+  html.kj-web {
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --dur-1: 120ms;
+    --dur-2: 200ms;
+    --dur-3: 320ms;
+    --r-sm: 4px;
+    --r-md: 8px;
+    --shadow-hover: 0 1px 0 var(--line), 0 6px 18px rgba(32, 33, 29, .06);
+  }
+
+  @keyframes kjRise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes kjDotIn {
+    from {
+      opacity: 0;
+      transform: scale(.35);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes kjBackdropIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* Typography & numeric rhythm */
+  html.kj-web :is(h1, h2) {
+    text-wrap: balance;
+  }
+
+  html.kj-web :is(time, .due, .overview-time, #overview-summary, #overview-day, .overview-week-day, #rail-days, #rail-percent, #rail-fraction, .focus-time) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Visual refinement: radius scale, panel heading rhythm, muted meta */
+  html.kj-web :is(.primary, .desk-primary, .secondary, .month-controls button, .tool-link, .shelf-chip, .shelf-add, .tabs, #rail-toggle) {
+    border-radius: var(--r-sm);
+  }
+
+  html.kj-web :is(.course-card, .feature, dialog[open]) {
+    border-radius: var(--r-md);
+  }
+
+  html.kj-web #overview :is(.panel-head h2, .overview-platforms h2, .focus-clock h2) {
+    font-size: 19px;
+    line-height: 1.25;
+    font-weight: 740;
+    letter-spacing: -.025em;
+  }
+
+  html.kj-web #overview .panel-head {
+    padding-bottom: 14px;
+  }
+
+  html.kj-web #overview :is(#overview-date, .panel-head > span, .overview-foot, .platform-links span, .row p) {
+    color: var(--muted);
+  }
+
+  html.kj-web #overview .overview-side > section {
+    padding: 22px clamp(16px, 1.6vw, 24px);
+  }
+
+  html.kj-web #overview .overview-platforms > .text-button + .text-button {
+    margin-inline-start: 14px;
+  }
+
+  /* Staggered entrance for overview cards (fill-mode: backwards avoids sticky-breaking transforms) */
+  html.kj-web #overview:not([hidden]) :is(.panel, .overview-week, .overview-side > section) {
+    animation: kjRise var(--dur-3) var(--ease-out) backwards;
+  }
+
+  html.kj-web #overview:not([hidden]) .overview-grid > .panel-today {
+    animation-delay: 40ms;
+  }
+
+  html.kj-web #overview:not([hidden]) .overview-grid > .panel-due {
+    animation-delay: 80ms;
+  }
+
+  html.kj-web #overview:not([hidden]) .overview-grid > .overview-week {
+    animation-delay: 120ms;
+  }
+
+  html.kj-web #overview:not([hidden]) .overview-side > section:nth-child(1) {
+    animation-delay: 120ms;
+  }
+
+  html.kj-web #overview:not([hidden]) .overview-side > section:nth-child(2) {
+    animation-delay: 160ms;
+  }
+
+  /* Hover & press micro-motion across interactive surfaces */
+  html.kj-web :is(.row, .overview-item, .tool-link, .course-card, .top nav a, .primary, .desk-primary, .secondary, .text-button, .overview-week-day, .platform-links a, .clock-modes button, .focus-controls button, #rail-toggle, #rail-days button) {
+    transition:
+      background-color var(--dur-1) var(--ease-out),
+      border-color var(--dur-1) var(--ease-out),
+      color var(--dur-1) var(--ease-out),
+      box-shadow var(--dur-2) var(--ease-out),
+      transform var(--dur-1) var(--ease-out);
+  }
+
+  html.kj-web .top nav .nav-icon {
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  html.kj-web .top nav a:hover .nav-icon {
+    transform: translateX(1.5px);
+  }
+
+  html.kj-web .top nav a[aria-current]::after {
+    animation: kjDotIn var(--dur-2) var(--ease-out) backwards;
+  }
+
+  html.kj-web :is(.tool-link, .course-card, .secondary):hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-hover);
+  }
+
+  html.kj-web :is(.primary, .desk-primary):hover {
+    box-shadow: var(--shadow-hover);
+  }
+
+  html.kj-web .platform-links a::after {
+    transition: transform var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  }
+
+  html.kj-web .platform-links a:hover::after {
+    transform: translate(2px, -50%);
+    color: var(--accent);
+  }
+
+  html.kj-web :is(.row, .overview-item, .tool-link, .course-card, .overview-week-day, .platform-links a):active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  html.kj-web :is(.primary, .desk-primary, .secondary, .text-button, .clock-modes button, .focus-controls button, #rail-toggle):active:not(:disabled) {
+    transform: scale(.98);
+  }
+
+  /* Dialog backdrop fade */
+  html.kj-web dialog[open]::backdrop {
+    animation: kjBackdropIn var(--dur-2) var(--ease-out) backwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.kj-web #overview:not([hidden]) :is(.panel, .overview-week, .overview-side > section),
+    html.kj-web .top nav a[aria-current]::after,
+    html.kj-web dialog[open]::backdrop {
+      animation: none !important;
+    }
+
+    html.kj-web :is(.row, .overview-item, .tool-link, .course-card, .top nav a, .top nav .nav-icon, .primary, .desk-primary, .secondary, .text-button, .overview-week-day, .platform-links a, .platform-links a::after, .clock-modes button, .focus-controls button, #rail-toggle, #rail-days button) {
+      transition: none !important;
+    }
+
+    html.kj-web :is(.row, .overview-item, .tool-link, .course-card, .overview-week-day, .platform-links a, .primary, .desk-primary, .secondary, .text-button, .clock-modes button, .focus-controls button, #rail-toggle):active:not(:disabled),
+    html.kj-web .top nav a:hover .nav-icon,
+    html.kj-web .platform-links a:hover::after {
+      transform: none !important;
+    }
+  }
+}

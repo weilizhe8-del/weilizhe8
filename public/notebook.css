@@ -205,3 +205,174 @@ body:has(#nb-editor[open]) { overflow: hidden; }
   #nb-editor-fields { grid-template-columns: 2.4em minmax(0,1fr); }
   #nb-editor-form .nb-mode button, #nb-editor-form .nb-edit-actions button { min-height: 42px; }
 }
+
+
+/* ==========================================================================
+   Notebook reading typography & restrained micro-motion polish
+   ========================================================================== */
+@keyframes nbBlockIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 701px) {
+  #notebook .nb-prose {
+    max-width: 72ch;
+    line-height: 1.75;
+  }
+}
+
+@media (min-width: 851px) {
+  #notebook .nb-prose :is(h1, h2, h3, h4, h5, h6) {
+    scroll-margin-top: 28px;
+  }
+}
+
+#notebook .nb-prose h2 {
+  margin: 2em 0 .6em;
+  padding-bottom: .28em;
+  border-bottom: 1px solid var(--nb-line);
+}
+
+#notebook .nb-prose :is(h3, h4, h5, h6) {
+  margin: 1.45em 0 .45em;
+}
+
+#notebook .nb-prose blockquote {
+  margin: 1.15em 0;
+  padding: .6em 1.05em;
+  border-inline-start: 3px solid var(--nb-accent);
+  border-radius: 0 3px 3px 0;
+  background: rgba(236, 233, 223, .45);
+  color: var(--nb-muted);
+}
+
+#notebook .nb-prose :not(pre) > code {
+  padding: .1em .32em;
+  border-radius: 3px;
+  border: 1px solid rgba(197, 193, 181, .55);
+}
+
+#notebook .nb-prose pre {
+  padding: 14px 18px;
+  border-radius: 4px;
+  line-height: 1.62;
+}
+
+#notebook .nb-prose table {
+  font-variant-numeric: tabular-nums;
+}
+
+#notebook .nb-prose :is(td, th) {
+  padding: 9px 12px;
+  border-color: var(--nb-line);
+}
+
+#notebook .nb-prose th {
+  font-weight: 680;
+  border-bottom: 1.5px solid var(--line-strong, var(--nb-ink));
+}
+
+#notebook .nb-prose tbody tr:hover td {
+  background: rgba(230, 226, 214, .28);
+}
+
+#notebook .nb-prose td .nb-math-inline {
+  padding-block: 4px;
+}
+
+/* Transitions for folders, files, outline links, and buttons */
+#notebook .nb-folder summary::before,
+#notebook .nb-outline summary::after {
+  transition: transform 180ms cubic-bezier(.22, 1, .36, 1), color 150ms ease;
+}
+
+#notebook .nb-folder summary,
+#notebook .nb-file,
+#notebook #nb-sections a,
+#notebook :is(.nb-tools, .nb-article-tools, .nb-edit-actions, .nb-message) button {
+  transition:
+    background-color 150ms cubic-bezier(.22, 1, .36, 1),
+    color 150ms cubic-bezier(.22, 1, .36, 1),
+    border-color 150ms cubic-bezier(.22, 1, .36, 1),
+    transform 120ms cubic-bezier(.22, 1, .36, 1);
+}
+
+#notebook :is(.nb-tools, .nb-article-tools, .nb-edit-actions, .nb-message) button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+/* Animated left indicator bar for active file and outline heading */
+#notebook .nb-file,
+#notebook #nb-sections a {
+  position: relative;
+}
+
+#notebook .nb-file::before,
+#notebook #nb-sections a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--orange, #dc4c20);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(.22, 1, .36, 1), opacity 160ms ease;
+}
+
+#notebook #nb-sections a::before {
+  left: -2px;
+  top: 2px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--nb-accent);
+}
+
+#notebook .nb-file[aria-current="page"]::before,
+#notebook #nb-sections a[aria-current="location"]::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+/* Article block entrance on render (drawArticle replaces children) */
+#notebook .nb-reading:not([hidden]) .nb-prose > * {
+  animation: nbBlockIn 180ms cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+#notebook .nb-reading:not([hidden]) .nb-prose > :nth-child(2) { animation-delay: 25ms; }
+#notebook .nb-reading:not([hidden]) .nb-prose > :nth-child(3) { animation-delay: 50ms; }
+#notebook .nb-reading:not([hidden]) .nb-prose > :nth-child(4) { animation-delay: 75ms; }
+#notebook .nb-reading:not([hidden]) .nb-prose > :nth-child(5) { animation-delay: 100ms; }
+#notebook .nb-reading:not([hidden]) .nb-prose > :nth-child(6) { animation-delay: 125ms; }
+#notebook .nb-reading:not([hidden]) .nb-prose > :nth-child(n+7) { animation-delay: 140ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  #notebook .nb-reading:not([hidden]) .nb-prose > * {
+    animation: none !important;
+  }
+
+  #notebook .nb-folder summary::before,
+  #notebook .nb-outline summary::after,
+  #notebook .nb-folder summary,
+  #notebook .nb-file,
+  #notebook .nb-file::before,
+  #notebook #nb-sections a,
+  #notebook #nb-sections a::before,
+  #notebook :is(.nb-tools, .nb-article-tools, .nb-edit-actions, .nb-message) button {
+    transition: none !important;
+  }
+
+  #notebook :is(.nb-tools, .nb-article-tools, .nb-edit-actions, .nb-message) button:active:not(:disabled) {
+    transform: none !important;
+  }
+}
