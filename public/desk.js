@@ -171,30 +171,30 @@ function showTask(t) {
   const request=++taskOpenRequest;
   const notebook=window.studyNotebook;
   const previousRoute=location.hash;
+  if (t.noteRef) return showTaskDetails(t,false,request);
   const openLinkedNote=()=>{
     if (request!==taskOpenRequest || location.hash!==previousRoute) return;
     const doc=notebook.findTask(t.id);
-    if (!doc) return showTaskDetails(t);
+    if (!doc) return showTaskDetails(t,false,request);
     if ($('detail').open) $('detail').close();
     location.hash='notebook/'+encodeURIComponent(doc.id);
   };
   if (notebook?.findTask(t.id)) return openLinkedNote();
-  if (notebook && t.id.startsWith('final-review-') && !t.noteRef) {
+  if (notebook && t.id.startsWith('final-review-')) {
     notebook.ready().then(openLinkedNote,()=>{
-      if (request===taskOpenRequest && location.hash===previousRoute) showTaskDetails(t);
+      if (request===taskOpenRequest && location.hash===previousRoute) showTaskDetails(t,false,request);
     });
     return;
   }
-  showTaskDetails(t);
+  showTaskDetails(t,false,request);
 }
 window.addEventListener('notebook-task',event=>{
   const task=list().find(t=>t.id===event.detail);
   if (!task) return;
   event.preventDefault();
-  ++taskOpenRequest;
-  showTaskDetails(task,true);
+  showTaskDetails(task,true,++taskOpenRequest);
 });
-function showTaskDetails(t,fromNotebook=false) {
+function showTaskDetails(t,fromNotebook=false,request=++taskOpenRequest) {
   selected=t;
   $('detail-course').textContent=owner(t)+' / '+source(t);
   $('detail-title').textContent=t.title;
@@ -215,13 +215,33 @@ function showTaskDetails(t,fromNotebook=false) {
   } else if (canScheduleStudy(t)) {
     $('detail-links').prepend(button('安排学习时段',()=>openSession(t),'secondary'));
   }
+  const openRoute=target=>{
+    if ($('detail').open) $('detail').close();
+    location.hash=target;
+  };
+  const notebook=window.studyNotebook;
+  const linked=!fromNotebook ? notebook?.findTask(t.id) : null;
+  const noteActions=node('div',null,'related');
+  let refButton=null;
+  if (linked) {
+    noteActions.append(button('打开今日精讲 →',()=>openRoute('notebook/'+encodeURIComponent(linked.id)),'primary'));
+  }
   if (t.noteRef) {
     const [docId, heading] = t.noteRef.split('/');
     const target = 'notebook/' + encodeURIComponent(docId) + (heading ? '/' + encodeURIComponent(heading) : '');
-    $('detail-links').prepend(button('打开考点库对应章节 →', () => {
-      if ($('detail').open) $('detail').close();
-      location.hash = target;
-    }, 'primary'));
+    refButton = button('打开考点库对应章节 →', () => openRoute(target), linked ? 'secondary' : 'primary');
+    noteActions.append(refButton);
+  }
+  if (noteActions.childElementCount) $('detail-links').prepend(noteActions);
+  if (!fromNotebook && !linked && notebook && t.id.startsWith('final-review-')) {
+    notebook.ready().then(()=>{
+      if (request!==taskOpenRequest || selected!==t || !$('detail').open) return;
+      const doc=notebook.findTask(t.id);
+      if (!doc) return;
+      noteActions.prepend(button('打开今日精讲 →',()=>openRoute('notebook/'+encodeURIComponent(doc.id)),'primary'));
+      if (refButton) refButton.className='secondary';
+      if (!noteActions.parentElement) $('detail-links').prepend(noteActions);
+    },()=>{});
   }
   $('detail').showModal();
 }
