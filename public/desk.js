@@ -179,7 +179,7 @@ function showTask(t) {
     location.hash='notebook/'+encodeURIComponent(doc.id);
   };
   if (notebook?.findTask(t.id)) return openLinkedNote();
-  if (notebook && t.id.startsWith('final-review-')) {
+  if (notebook && t.id.startsWith('final-review-') && !t.noteRef) {
     notebook.ready().then(openLinkedNote,()=>{
       if (request===taskOpenRequest && location.hash===previousRoute) showTaskDetails(t);
     });
@@ -214,6 +214,14 @@ function showTaskDetails(t,fromNotebook=false) {
     $('detail-links').prepend(button('调整时段',()=>openSession(selected,true),'secondary'));
   } else if (canScheduleStudy(t)) {
     $('detail-links').prepend(button('安排学习时段',()=>openSession(t),'secondary'));
+  }
+  if (t.noteRef) {
+    const [docId, heading] = t.noteRef.split('/');
+    const target = 'notebook/' + encodeURIComponent(docId) + (heading ? '/' + encodeURIComponent(heading) : '');
+    $('detail-links').prepend(button('打开考点库对应章节 →', () => {
+      if ($('detail').open) $('detail').close();
+      location.hash = target;
+    }, 'primary'));
   }
   $('detail').showModal();
 }

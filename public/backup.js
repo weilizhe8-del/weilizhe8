@@ -64,7 +64,8 @@ function validateBackupData(data) {
       typeof t.submissionChecks?.oop==='boolean','作业核查状态无效。');
     checkBackup((t.date===null || validDate(t.date)) && (!t.time || (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.time) && t.date)), '安排日期或时刻无效。');
     checkBackup(Array.isArray(t.courses) && t.courses.every(c=>courseByNumber.has(c)) && (!t.project || projectsById.has(t.project)), '备份中的课程或项目无法识别。');
-    checkBackup(['time','source','brief','project'].every(k=>t[k]===undefined || typeof t[k]==='string'), '安排字段格式无效。');
+    checkBackup(['time','source','brief','project','noteRef'].every(k=>t[k]===undefined || typeof t[k]==='string'), '安排字段格式无效。');
+    if (t.noteRef) checkBackup(!t.noteRef.includes('..') && /^[A-Za-z0-9][A-Za-z0-9_-]{0,159}(?:\/[^\s?#\\/]{1,300})?$/.test(t.noteRef), '安排关联笔记地址无效。');
     if(t.endTime!==undefined) checkBackup(['plan','attendance'].includes(t.type) && validTime(t.time) && validTime(t.endTime) && t.time<t.endTime,'结束时刻无效。');
     if (t.studyFor!==undefined) {
       checkBackup(t.type==='plan' && typeof t.studyFor==='string' && /^[\w-]+$/.test(t.studyFor) && t.studyFor!==t.id &&
@@ -89,7 +90,8 @@ function validateBackupData(data) {
   const plans=data.plans.map(t=>upgradeWeeklyPlan(t,finished.has(t.id))).map(t=>({id:t.id,title:t.title,type:t.type,date:t.date,time:t.time || '',courses:t.courses,
     project:t.project || '',source:t.source || '',brief:t.brief || '',
     ...(t.submissionChecks?{submissionChecks:{mips:t.submissionChecks.mips,oop:t.submissionChecks.oop}}:{}),
-    ...(t.studyFor ? {studyFor:t.studyFor} : {}),...(t.endTime ? {endTime:t.endTime} : {})}));
+    ...(t.studyFor ? {studyFor:t.studyFor} : {}),...(t.endTime ? {endTime:t.endTime} : {}),
+    ...(t.noteRef ? {noteRef:t.noteRef} : {})}));
   for(const t of plans) if(t.submissionChecks) {
     if(t.submissionChecks.mips && t.submissionChecks.oop) finished.add(t.id);
     else finished.delete(t.id);

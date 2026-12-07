@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { emptyDesk, mergeDesk } from '../public/desk-merge.js';
+import { replaceFinalReviewPlans } from '../scripts/sync-final-review-plans.mjs';
 
 const task = (id, title = id) => ({ id, title, type: 'deadline', date: null, courses: [] });
 const desk = (fields = {}) => ({ ...structuredClone(emptyDesk), ...fields });
@@ -41,4 +42,34 @@ test('an explicitly empty home platform list stays empty', () => {
   const pinned = desk({ homePlatforms: ['https://example.com/'] });
   const unpinned = desk({ homePlatforms: [] });
   assert.deepEqual(mergeDesk(pinned, pinned, unpinned), { data: unpinned, conflicts: [] });
+});
+
+test('replacing final review plans removes only old review tasks and dangling metadata while preserving noteRef', () => {
+  const oldReview = { id: 'final-review-2026-12-05-oop', title: '旧计划', type: 'plan', date: '2026-12-05', courses: [11], source: '期末复习' };
+  const oldBySource = { id: 'plan-old-rev', title: '旧复习', type: 'plan', date: '2026-12-06', courses: [3], source: '期末考点均摊' };
+  const keepDeadline = { id: 'hw-eng', title: '英语初稿', type: 'deadline', date: '2026-12-13', courses: [10], source: 'Canvas' };
+  const keepPersonal = { id: 'plan-gym', title: '体测', type: 'plan', date: '2026-12-10', courses: [12], source: '个人安排' };
+  const current = desk({
+    plans: [oldReview, oldBySource, keepDeadline, keepPersonal],
+    done: [oldReview.id, keepDeadline.id],
+    notes: [[oldReview.id, 'old note'], [keepDeadline.id, 'keep note']],
+    links: [[oldBySource.id, 'https://example.com/old'], [keepDeadline.id, 'https://example.com/hw']],
+    requirements: [[oldReview.id, 'https://example.com/req']],
+    timeChanges: { [oldReview.id]: { date: '2026-12-05', time: '09:00', endTime: '10:00' }, [keepPersonal.id]: { date: '2026-12-10', time: '14:00', endTime: '15:00' } },
+  });
+  const replacement = [
+    { id: 'final-review-2026-12-08-oop-m1a', title: '【OOP】模块1上', type: 'plan', date: '2026-12-08', time: '', courses: [11], project: '', source: '期末考点均摊', brief: '指针', noteRef: '01-exam-bank/nb-heading-模块-1' },
+  ];
+  const { data, removed, kept, added } = replaceFinalReviewPlans(current, replacement);
+  assert.equal(removed.length, 2);
+  assert.equal(kept.length, 2);
+  assert.equal(added.length, 1);
+  assert.deepEqual(data.plans.map(p => p.id), ['hw-eng', 'plan-gym', 'final-review-2026-12-08-oop-m1a']);
+  assert.equal(data.plans[2].noteRef, '01-exam-bank/nb-heading-模块-1');
+  assert.deepEqual(data.done, ['hw-eng']);
+  assert.deepEqual(data.notes, [['hw-eng', 'keep note']]);
+  assert.deepEqual(data.links, [['hw-eng', 'https://example.com/hw']]);
+  assert.deepEqual(data.requirements, []);
+  assert.deepEqual(Object.keys(data.timeChanges), ['plan-gym']);
+  assert.deepEqual(mergeDesk(emptyDesk, data, emptyDesk), { data, conflicts: [] });
 });

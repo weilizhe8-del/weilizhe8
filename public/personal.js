@@ -84,6 +84,7 @@ entryForm.onsubmit=e=>{
     project,courses:course?[Number(course)]:(projectsById.get(project)?.courses || [])};
   const data=personalData();
   if(editingEntry?.submissionChecks) item.submissionChecks=editingEntry.submissionChecks;
+  if(editingEntry?.noteRef) item.noteRef=editingEntry.noteRef;
   if (editingEntry?.endTime && item.time && ['plan','attendance'].includes(item.type)) {
     const duration=timeMinutes(editingEntry.endTime)-timeMinutes(editingEntry.time);
     const end=Math.min(1439,timeMinutes(item.time)+duration);
