@@ -1,6 +1,6 @@
 # 课间 · 安卓版
 
-把已签名的 `kejian-1.0.2.apk` 传到自己的安卓手机，在文件管理器里点开安装。已有旧版时直接点更新。首次安装若提示授权，可以给这次使用的文件管理器授予安装权限。首次打开时，在工作台登录页填写原账号邮箱，收取验证码。App、手机浏览器和电脑各自保存登录会话。
+把已签名的 `kejian-1.0.3.apk` 传到自己的安卓手机，在文件管理器里点开安装。已有旧版时直接点更新。首次安装若提示授权，可以给这次使用的文件管理器授予安装权限。首次打开时，在工作台登录页填写原账号邮箱，收取验证码。App、手机浏览器和电脑各自保存登录会话。
 
 打开「课间」进入每日计划，勾选后可在工作台总览确认账号已同步。支持快捷方式的桌面可以长按图标进入月历。App 使用联网工作台，断网时可以重试。JSON 备份导出会提示在系统浏览器中完成。
 
@@ -24,7 +24,7 @@
 
 ```powershell
 .\gradlew.bat :app:assembleRelease
-.\sign-release.ps1 -InputApk .\app\build\outputs\apk\release\app-release-unsigned.apk -OutputApk ..\output\android\kejian-1.0.2.apk -BuildTools "$env:ANDROID_HOME\build-tools\35.0.0"
+.\sign-release.ps1 -InputApk .\app\build\outputs\apk\release\app-release-unsigned.apk -OutputApk ..\output\android\kejian-1.0.3.apk -BuildTools "$env:ANDROID_HOME\build-tools\35.0.0"
 ```
 
 首次建立全新签名时，给第二条命令加上 `-CreateSigningKey`。签名材料保存在 `%LOCALAPPDATA%\Kejian\AndroidSigning\release.dpapi`，由当前 Windows 用户保护。后续在同一用户下保留并复用此文件，在 `app/build.gradle` 中提高 `versionCode` 后即可覆盖安装更新。更新已安装的版本需要原签名。
