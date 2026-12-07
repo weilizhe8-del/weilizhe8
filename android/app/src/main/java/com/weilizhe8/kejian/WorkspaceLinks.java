@@ -4,10 +4,11 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 final class WorkspaceLinks {
-    static final String ROOT = "https://weilizhe8.com/";
+    static final boolean PREVIEW = "preview".equals(BuildConfig.BUILD_TYPE);
+    private static final String SITE_HOST = PREVIEW ? "appassets.androidplatform.net" : "weilizhe8.com";
+    static final String ROOT = "https://" + SITE_HOST + "/";
     static final String DESK = ROOT + "#desk";
     static final String CALENDAR = ROOT + "#calendar";
-    private static final String SITE_HOST = "weilizhe8.com";
     private static final String LOGIN_HOST = "cool-dawn-efca.cloudflareaccess.com";
 
     private WorkspaceLinks() {}
@@ -26,7 +27,7 @@ final class WorkspaceLinks {
     }
 
     static boolean isTrusted(URI address) {
-        return isSite(address) || isHost(address, LOGIN_HOST);
+        return isSite(address) || (!PREVIEW && isHost(address, LOGIN_HOST));
     }
 
     static boolean isSite(URI address) {
@@ -39,7 +40,7 @@ final class WorkspaceLinks {
                 && (address.getPort() == -1 || address.getPort() == 443);
     }
 
-    // Persist only one of the site's public section names. Login URLs are transient.
+    // Restore workspace views and document links. Login URLs are transient.
     static String section(URI address) {
         if (!isSite(address) || address.getRawQuery() != null) return null;
         String path = address.getPath();
@@ -48,10 +49,12 @@ final class WorkspaceLinks {
         if (section == null) return null;
         switch (section) {
             case "overview": case "desk": case "calendar": case "inbox":
-            case "courses": case "projects": case "tools":
+            case "courses": case "projects": case "tools": case "notebook":
+            case "focus": case "todos": case "review":
                 return ROOT + "#" + section;
             default:
-                return null;
+                if (section.matches("notebook/[A-Za-z0-9_-]{1,160}(/[^/?#]{1,2048})?")) return ROOT + "#" + section;
+                return section.matches("desk/[0-9]{4}-[0-9]{2}-[0-9]{2}") ? ROOT + "#" + section : null;
         }
     }
 

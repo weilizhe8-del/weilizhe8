@@ -14,11 +14,13 @@
     <string name="export_message">待工作台显示「账号已同步」后，用同一账号在浏览器的「收件箱」中点「导出 JSON」。</string>
     <string name="download_message">此文件可以在手机浏览器中下载。</string>
     <color name="paper">#E7F2F3</color>
+    <color name="desk_paper">#F5F2E9</color>
+    <color name="desk_orange">#DC4C20</color>
     <color name="ink">#182E29</color>
     <color name="muted">#50645B</color>
     <color name="forest">#24594D</color>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:windowBackground">@color/desk_paper</item>
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">@color/forest</item>
         <item name="android:windowLightStatusBar">true</item>

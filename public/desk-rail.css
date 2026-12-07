@@ -1,0 +1,81 @@
+.kj-web #desk-rail {display:none}
+#rail-toggle {display:none}
+@media screen and (min-width:851px) {
+  .kj-web #rail-toggle {display:grid;place-items:center;position:absolute;top:24px;right:6px;width:30px;height:32px;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer}
+  .kj-web #rail-toggle:hover {background:var(--hover)}
+  .kj-web .top .brand {padding-right:39px}
+  html.kj-web.rail-collapsed {--rail-width:54px}
+  .kj-web.rail-collapsed #rail-toggle {position:static;align-self:center;margin:12px 0}
+  .rail-collapsed #rail-toggle svg {transform:scaleX(-1)}
+  .kj-web.rail-collapsed .top :is(.brand,.side-group,.term,#desk-rail) {display:none}
+  .kj-web.rail-collapsed .top nav a {font-size:0;justify-content:center;min-height:44px;gap:0;padding:10px 0}
+  .kj-web.rail-collapsed .top nav a[aria-current]::after {position:absolute;right:4px;width:4px;height:4px}
+}
+@media (min-width:851px) and (max-width:1100px) {
+  .kj-web .top .brand-sub {display:none}
+}
+
+@media screen and (min-width:851px) {
+  .kj-web #desk-rail {
+    display:block;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .rail-month, .rail-progress {
+    border-top:1px solid var(--line-strong);
+    padding:14px var(--rail-gutter,18px);
+  }
+  #desk-rail h2 {margin:0;color:inherit;font-size:13px;line-height:1.3;letter-spacing:0}
+  .rail-month-head {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+  #desk-rail #rail-month-label {font-size:19px;font-weight:690;letter-spacing:-.04em}
+  .rail-month-controls {display:flex;gap:1px}
+  .rail-month-controls button, #rail-days button {
+    padding:0;border:0;border-radius:2px;box-shadow:none;background:transparent;color:inherit;
+    font:inherit;cursor:pointer;touch-action:manipulation;text-align:center;
+  }
+  .rail-month-controls button {width:24px;min-height:24px;font-size:23px;line-height:1}
+  .rail-month-controls button span {display:block;transform:translateY(-1px)}
+  .rail-month-controls button:disabled {opacity:.4;cursor:default}
+  .rail-weekdays, #rail-days {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+  .rail-weekdays {color:var(--muted);font-size:10px;line-height:1.6;margin-bottom:3px}
+  #rail-days {row-gap:1px}
+  #rail-days button {
+    display:grid;place-items:center;min-width:0;min-height:24px;position:relative;
+    font-size:12px;line-height:1.2;font-variant-numeric:tabular-nums;
+  }
+  #rail-days button.has-entries::after {
+    content:"";position:absolute;bottom:2px;left:calc(50% - 1px);
+    width:3px;height:3px;background:currentColor;border-radius:50%;
+  }
+  #rail-days button[aria-current="date"] {color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--orange,#dc4c20)}
+  #rail-days button[aria-pressed="true"] {background:var(--ink);color:var(--paper);font-weight:700}
+  #rail-days button[aria-current="date"][aria-pressed="true"] {background:var(--orange,#dc4c20);color:#151512;box-shadow:none}
+  #desk-rail button:hover:not(:disabled,[aria-pressed="true"]) {background:var(--line)}
+  #desk-rail button:focus-visible, .kj-web .side-group summary:focus-visible {
+    outline:2px solid var(--ink);outline-offset:1px;z-index:1;
+  }
+  .rail-progress-total {display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;margin:5px 0 7px}
+  #rail-percent {font-size:clamp(30px,3vw,44px);line-height:1;letter-spacing:-.06em;font-weight:580}
+  #rail-fraction {font-size:11px;color:var(--muted);white-space:nowrap}
+  #rail-meter {
+    display:block;appearance:none;width:100%;height:7px;overflow:hidden;border:0;border-radius:0;
+    background:var(--line);color:var(--orange,#dc4c20);
+  }
+  #rail-meter::-webkit-progress-bar {background:var(--line)}
+  #rail-meter::-webkit-progress-value {background:var(--orange,#dc4c20)}
+  #rail-meter::-moz-progress-bar {background:var(--orange,#dc4c20)}
+  .kj-web .top details.side-group {padding:0 var(--rail-gutter,18px)}
+  .kj-web .top .side-group summary {
+    display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:9px 0;
+    color:var(--ink);font-size:12px;font-weight:600;list-style:none;
+  }
+  .kj-web .side-group summary::-webkit-details-marker {display:none}
+  .kj-web .side-group summary::after {content:"＋";color:var(--muted);font-size:13px}
+  .kj-web .side-group[open] summary::after {content:"−"}
+  .kj-web .top .side-group[open] {padding-bottom:6px}
+}
+
+@media (forced-colors:active) {
+  #rail-days button[aria-current="date"] {outline:1px dashed ButtonText}
+  #rail-days button[aria-pressed="true"] {outline:2px solid Highlight}
+}

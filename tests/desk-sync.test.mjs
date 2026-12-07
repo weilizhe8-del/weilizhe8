@@ -5,6 +5,16 @@ import { emptyDesk, mergeDesk } from '../public/desk-merge.js';
 const task = (id, title = id) => ({ id, title, type: 'deadline', date: null, courses: [] });
 const desk = (fields = {}) => ({ ...structuredClone(emptyDesk), ...fields });
 
+test('independent course checks merge by week and derive the parent completion flag', () => {
+  const week=(id,mips,oop)=>({...task(id),type:'plan',submissionChecks:{mips,oop}});
+  const next=week('next',false,false);
+  const state=(mips,oop)=>desk({plans:[week('friday',mips,oop),next],done:mips && oop?['friday']:[]});
+  assert.deepEqual(mergeDesk(state(false,false),state(true,false),state(false,true)),
+    {data:state(true,true),conflicts:[]});
+  assert.deepEqual(mergeDesk(state(true,true),state(false,true),state(true,false)),
+    {data:state(false,false),conflicts:[]});
+});
+
 test('first sync preserves existing homework even if the other device opened first', () => {
   const old = desk({ plans: [task('hw')], homePlatforms: ['https://example.com/'] });
   for (const [local, remote] of [[old, emptyDesk], [emptyDesk, old]]) {

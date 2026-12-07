@@ -1,0 +1,71 @@
+<section id="todos" class="handheld-tasks" aria-labelledby="phone-todos-title" hidden>
+  <header class="ht-head">
+    <h1 id="phone-todos-title">待办与进度</h1>
+    <div class="ht-switch" role="group" aria-label="待办范围">
+      <button type="button" id="phone-todos-day" aria-pressed="true">今日</button>
+      <button type="button" id="phone-todos-inbox" aria-pressed="false">收集箱</button>
+    </div>
+    <p id="phone-todos-date"></p>
+  </header>
+  <div class="ht-progress-card">
+    <div class="ht-progress-main">
+      <h2 id="phone-todos-progress-title">今日进度</h2>
+      <div class="ht-progress-line">
+        <strong id="phone-todos-percent">0%</strong>
+        <span id="phone-todos-fraction"></span>
+      </div>
+      <div class="ht-progress-track"><progress id="phone-todos-progress" max="100" value="0" aria-labelledby="phone-todos-progress-title"></progress></div>
+    </div>
+    <div class="ht-habits" id="phone-habits" role="group" aria-label="本机每日习惯">
+      <span>本机习惯</span>
+      <button type="button" data-habit="run" aria-pressed="false">晨跑</button>
+      <button type="button" data-habit="read" aria-pressed="false">阅读</button>
+      <button type="button" data-habit="review" aria-pressed="false">复盘</button>
+    </div>
+  </div>
+  <section class="ht-list-section" aria-labelledby="phone-todos-list-title">
+    <div class="ht-list-head"><h2 id="phone-todos-list-title">今日待办</h2><span id="phone-todos-list-meta"></span></div>
+    <ul class="ht-list" id="phone-todos-list"></ul>
+    <form class="ht-add" id="phone-todos-add">
+      <span aria-hidden="true">＋</span>
+      <input type="text" id="phone-todos-input" aria-label="待办名称" maxlength="200" required placeholder="快速添加待办…" autocomplete="off" />
+      <button type="submit">添加</button>
+    </form>
+    <p class="ht-status" id="phone-todos-status" role="status"></p>
+  </section>
+</section>
+<section id="review" class="handheld-tasks" aria-labelledby="phone-review-title" hidden>
+  <header class="ht-head">
+    <h1 id="phone-review-title">每周复盘</h1>
+    <button class="ht-this-week" id="phone-review-this-week" type="button">回到本周</button>
+    <p id="phone-review-date"></p>
+  </header>
+  <section class="ht-review-summary" aria-label="本周统计">
+    <h2>周完成率</h2>
+    <div class="ht-progress-line">
+      <strong id="phone-review-percent">0%</strong>
+      <span id="phone-review-fraction"></span>
+    </div>
+    <div class="ht-progress-track"><progress id="phone-review-progress" aria-label="周完成率" max="100" value="0"></progress></div>
+    <dl class="ht-stats">
+      <div><dt>专注时长</dt><dd id="phone-review-focus">0 分钟</dd></div>
+      <div><dt>完成番茄</dt><dd id="phone-review-rounds">0 轮</dd></div>
+    </dl>
+  </section>
+  <section class="ht-review-days" aria-labelledby="phone-review-days-title">
+    <div class="ht-list-head">
+      <h2 id="phone-review-days-title">每日记录</h2>
+      <div class="ht-week-control">
+        <button id="phone-review-prev" type="button" aria-label="上一周">‹</button>
+        <button id="phone-review-next" type="button" aria-label="下一周">›</button>
+      </div>
+    </div>
+    <div id="phone-review-week" class="ht-week" role="group" aria-label="选择查看日期"></div>
+    <div class="ht-review-detail">
+      <h3 id="phone-review-detail-title"></h3>
+      <a id="phone-review-schedule" href="#desk">查看日程 ↗</a>
+      <p id="phone-review-detail-stats"></p>
+    </div>
+    <ul class="ht-list" id="phone-review-list"></ul>
+  </section>
+</section>

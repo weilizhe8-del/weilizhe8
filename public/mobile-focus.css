@@ -1,0 +1,68 @@
+#focus {
+  --mf-paper: var(--wash, #f5f2e9);
+  --mf-ink: var(--ink, #1a1b17);
+  --mf-orange: var(--orange, #e95727);
+  --focus-arc: 150deg;
+  max-width: 640px;
+  margin-inline: auto;
+  color: var(--mf-ink);
+  background: var(--mf-paper);
+  font-variant-numeric: tabular-nums;
+}
+#focus[hidden], #mf-hint[hidden] { display: none; }
+#focus button { font: inherit; color: inherit; cursor: pointer; box-shadow: none; }
+#focus button:disabled { opacity: .5; cursor: default; }
+#focus :is(button,select):focus-visible, #focus .mf-task:focus-within { outline: 2px solid var(--mf-orange); outline-offset: 2px; }
+#focus .mf-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px clamp(14px,4vw,22px) 14px; border-bottom: 1.5px solid var(--mf-ink); }
+#mf-title { margin: 0; font-size: clamp(29px, 7.8vw, 43px); font-weight: 780; line-height: 1.15; letter-spacing: -.055em; }
+#mf-session { margin: 5px 0 0; font: 500 12px/1.35 var(--mono, monospace); }
+#focus .mf-modes, #focus .mf-settings { display: flex; align-items: stretch; border: 1.5px solid var(--mf-ink); border-radius: 4px; }
+#focus .mf-modes button, #focus .mf-settings button { background: transparent; border: 0; border-radius: 0; }
+#focus .mf-modes { flex: none; }
+#focus .mf-modes button { padding: 6px 10px; min-height: 40px; font-size: 14px; font-weight: 650; }
+#focus .mf-modes button[aria-pressed="true"] { color: var(--mf-paper); background: var(--mf-ink); }
+#focus .mf-body { padding: 13px clamp(14px,4vw,22px) 5px; }
+#focus .mf-task { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px; padding: 9px 13px; border: 1.5px solid var(--mf-ink); border-left: 6px solid var(--mf-orange); border-radius: 5px; cursor: pointer; }
+#focus .mf-task > :is(strong,.mf-task-caption,#mf-task-time) { grid-column: 1; }
+#focus .mf-task-caption { font-size: 12px; }
+#mf-task-title { word-break: break-word; font-size: clamp(16px,4.7vw,23px); line-height: 1.3; }
+#mf-task-time { font: 500 12px/1.4 var(--mono, monospace); }
+#mf-task-time:empty { display: none; }
+#focus .mf-switch { grid-column: 2; grid-row: 1/4; align-self: center; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 650; }
+#focus .mf-switch svg { width: 17px; height: 17px; }
+#mf-task-select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+#focus .mf-dial {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: min(77%, 35svh, 335px); min-width: min(185px, 72%); aspect-ratio: 1; margin: clamp(14px,2.5svh,26px) auto;
+}
+#focus .mf-dial::before, #focus .mf-dial::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; pointer-events: none;
+}
+#focus .mf-dial::before {
+  background: conic-gradient(var(--mf-orange) 0 var(--focus-arc), transparent var(--focus-arc));
+  mask: radial-gradient(closest-side, transparent 82%, #000 82.5%);
+}
+#focus .mf-dial::after {
+  inset: 3px;
+  background: repeating-conic-gradient(from -.4deg, var(--mf-ink) 0 .63deg, transparent .8deg 6deg);
+  mask: radial-gradient(closest-side, transparent 90%, #000 90.8%);
+}
+#focus .focus-time { font: 520 clamp(45px,13.5vw,77px)/1 var(--sans,system-ui,sans-serif); letter-spacing: -.065em; }
+#focus .focus-status { margin-top: 6px; font-size: clamp(15px,4.6vw,22px); font-weight: 620; color: inherit; }
+#mf-length { margin-top: 2px; font-size: 12px; color: var(--muted); }
+#focus .mf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#focus .mf-actions button { min-height: 44px; font-size: 17px; font-weight: 700; border: 1.5px solid var(--mf-ink); border-radius: 4px; background: transparent; }
+#focus .mf-actions button:first-child { background: var(--mf-ink); color: var(--mf-paper); }
+#focus .mf-settings { margin-top: 8px; }
+#focus .mf-settings button { position: relative; flex: 1; min-height: 42px; font-size: 14px; font-weight: 580; }
+#mf-hint { font-size: 12px; margin: 6px 0; color: var(--muted); }
+#focus .mf-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 14px 0 0; padding: 8px 0; border-top: 1.5px solid var(--mf-ink); }
+#focus .mf-stats > div { text-align: center; min-width: 0; padding: 0 4px; }
+#focus .mf-stats > div + div { border-left: 1px solid var(--mf-ink); }
+#focus .mf-stats dt { font-size: 13px; font-weight: 570; }
+#focus .mf-stats dd { margin: 3px 0; font-size: clamp(24px,7vw,36px); line-height: 1.15; font-weight: 590; }
+#focus .mf-stats dd small { font-size: 13px; font-weight: 520; }
+#mf-meter { appearance: none; display: block; margin: 4px auto 0; border: 0; border-radius: 2px; width: 74%; height: 6px; overflow: hidden; background: #d6d2c7; }
+#mf-meter::-webkit-progress-bar { background: #d6d2c7; }
+#mf-meter::-webkit-progress-value { background: var(--mf-orange); }
+#mf-meter::-moz-progress-bar { background: var(--mf-orange); }

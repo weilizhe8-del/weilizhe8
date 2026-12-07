@@ -1,0 +1,90 @@
+.kj-web #overview {
+  --ledger-gutter: clamp(18px, 2.5vw, 42px);
+  --ledger-rule: 1px solid var(--line-strong);
+}
+#overview .overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(238px, 23vw, 340px);
+  grid-template-areas: "head rail" "today rail" "due rail" "week rail";
+  gap: 0; align-items: stretch;
+}
+#overview :is(.overview-head, .panel-today, .panel-due, .overview-week) {
+  padding: 23px var(--ledger-gutter);
+  margin: 0; min-width: 0; border: 0; border-bottom: var(--ledger-rule);
+  border-radius: 0; background: transparent; box-shadow: none;
+}
+#overview .overview-head { grid-area: head; display: block; padding-block: clamp(24px, 3vw, 44px) 22px; }
+#overview-date { margin: 0 0 12px; color: var(--muted); font-size: 13px; font-weight: 650; }
+.overview-dateline { display: flex; gap: 15px; align-items: baseline; flex-wrap: wrap; }
+#overview-day { margin: 0; font-size: clamp(44px, 5.5vw, 86px); line-height: 1.08; letter-spacing: -.065em; font-weight: 780; }
+#overview-weekday { color: var(--ink); font-size: clamp(15px, 1.5vw, 22px); font-weight: 650; }
+.overview-header-actions { margin-top: 19px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#overview-summary { margin: 0; font-size: 14px; color: var(--ink); font-variant-numeric: tabular-nums; }
+#overview-new { min-height: 38px; }
+#overview .panel-today { grid-area: today; }
+#overview .panel-due { grid-area: due; }
+#overview .overview-week { grid-area: week; }
+#overview .panel-head { padding: 0 0 14px; margin: 0; border: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#overview .panel-head h2, #overview .overview-platforms h2 { margin: 0; color: var(--ink); font-size: 20px; line-height: 1.2; font-weight: 750; }
+#overview .panel-head > span { color: var(--muted); font-size: 12px; }
+#overview :is(#overview-due, #overview-today) { max-height: 25rem; overflow-y: auto; }
+#overview :is(.overview-item, .row) {
+  display: grid; grid-template-columns: 66px minmax(0,1fr) 16px; align-items: center;
+  width: 100%; margin: 0; padding: 12px 6px; gap: 12px; border-radius: 0; border: 0; border-top: 1px solid var(--line);
+}
+#overview .overview-item.is-next {
+  border: 1px solid var(--ink); border-inline-start: 4px solid var(--orange);
+  background: var(--ink); color: var(--paper); padding-inline: 10px;
+}
+#overview .overview-item.is-next :is(.overview-time, small, strong, .arrow) { color: var(--paper); }
+#overview .overview-item.is-next:hover { background: #30312b; }
+#overview .overview-time, #overview .due { font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; }
+#overview .due.urgent { color: var(--accent); }
+#overview .overview-item-body { gap: 4px; }
+#overview .overview-item strong, #overview .row strong { font-size: 15px; overflow-wrap: anywhere; }
+#overview :is(.overview-item, .row):hover { background: var(--hover); }
+#overview .empty { color: var(--muted); padding: 14px 0 4px; margin: 0; font-size: 14px; }
+#overview-due details { margin-top: 10px; border-top: 1px solid var(--line); }
+#overview-due summary { padding-bottom: 2px; color: var(--ink); }
+#overview-week { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); border: 1px solid var(--line); }
+.overview-week-day {
+  color: var(--ink); display: grid; justify-items: center; gap: 4px; padding: 10px 0 8px;
+  text-decoration: none; min-width: 0; font-variant-numeric: tabular-nums;
+}
+.overview-week-day + .overview-week-day { border-inline-start: 1px solid var(--line); }
+.overview-week-day small, .overview-week-day span { font-size: 11px; color: var(--muted); }
+.overview-week-day strong { font-size: clamp(19px, 2vw, 30px); line-height: 1.04; letter-spacing: -.04em; }
+.overview-week-day:hover { background: var(--hover); }
+.overview-week-day[aria-current] { background: var(--ink); color: var(--paper); box-shadow: inset 0 -3px var(--orange); }
+.overview-week-day[aria-current] :is(small,span) { color: #e9e5d9; }
+#overview .overview-side { grid-area: rail; align-self: stretch; min-width: 0; border-inline-start: var(--ledger-rule); border-bottom: var(--ledger-rule); }
+#overview .overview-platforms { margin: 0; padding: 20px clamp(15px,1.5vw,24px); border: 0; border-top: var(--ledger-rule); background: transparent; border-radius: 0; box-shadow: none; }
+#overview .platform-links { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0 0 8px; }
+#overview .platform-links a {
+  display: flex; flex-direction: column; gap: 2px; justify-content: center; align-items: start; min-height: 50px;
+  padding: 8px 22px 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--ink);
+  box-shadow: none; background: transparent;
+}
+#overview .platform-links a[hidden] { display: none; }
+#overview .platform-links a::after { inset: 50% 1px auto auto; color: var(--ink); transform: translateY(-50%); font-size: 17px; }
+#overview .platform-links a:hover { background: var(--hover); transform: none; }
+#overview .platform-links strong { font-size: 14px; }
+#overview .platform-links span { font-size: 11px; }
+#overview .overview-foot { margin: 0; padding: 18px var(--ledger-gutter); display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; font-size: 12px; }
+#overview .overview-foot small { margin-left: auto; color: var(--muted); }
+@media (max-width: 960px) {
+  #overview { --ledger-gutter: 17px; }
+  #overview .overview-grid { grid-template-columns: minmax(0,1fr) 225px; }
+}
+@media (max-width: 700px) {
+  #overview .overview-grid { grid-template-columns: minmax(0,1fr); grid-template-areas: "head" "today" "due" "week" "rail"; }
+  #overview .overview-side { display: flex; flex-direction: column; border-inline-start: 0; }
+  #overview .overview-platforms { order: -1; padding: 20px var(--ledger-gutter); border-top: 0; border-bottom: var(--ledger-rule); }
+  #overview .platform-links { grid-template-columns: 1fr 1fr; gap: 0 15px; }
+  #overview :is(.overview-head,.panel-today,.panel-due,.overview-week) { padding-block: 18px; }
+  #overview-day { font-size: clamp(42px,10.8vw,66px); }
+  #overview .panel-head h2 { font-size: 18px; }
+  #overview :is(.overview-item,.row) { grid-template-columns: 50px minmax(0,1fr) 12px; gap: 7px; }
+  #overview .overview-foot small { margin-left: 0; }
+  .overview-week-day { padding-inline: 0; }
+}

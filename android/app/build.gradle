@@ -14,4 +14,34 @@ android {
         versionCode 3
         versionName '1.0.2'
     }
+
+    buildFeatures { buildConfig true }
+    buildTypes {
+        preview {
+            initWith debug
+            applicationIdSuffix '.preview'
+            versionNameSuffix '-preview'
+            matchingFallbacks = ['debug']
+        }
+    }
+    sourceSets.preview.assets.srcDir(layout.buildDirectory.dir('preview-site'))
+}
+
+// Keep the self-contained UI preview separate from the account-backed release.
+def website = rootProject.projectDir.parentFile
+def staticPreview = tasks.register('buildPreviewWebsite', Exec) {
+    workingDir website
+    environment 'KEJIAN_OFFLINE_PREVIEW', '1'
+    environment 'ASTRO_TELEMETRY_DISABLED', '1'
+    commandLine 'node', 'node_modules/astro/astro.js', 'build',
+            '--outDir', layout.buildDirectory.dir('preview-site').get().asFile.absolutePath
+    inputs.files(new File(website, 'astro.config.mjs'), new File(website, 'package-lock.json'))
+    inputs.file(new File(website, '.cache/notebook-preview.json')).optional()
+    inputs.dir(new File(website, 'src'))
+    inputs.dir(new File(website, 'public'))
+    inputs.dir('src/main/res/raw')
+    outputs.dir(layout.buildDirectory.dir('preview-site'))
+}
+tasks.configureEach {
+    if (name == 'mergePreviewAssets') dependsOn staticPreview
 }

@@ -1,0 +1,42 @@
+---
+import FocusDuration from './FocusDuration.astro';
+---
+<section id="focus" class="mobile-focus" hidden aria-labelledby="mf-title" data-focus-clock>
+  <header class="mf-head">
+    <div><h1 id="mf-title">专注番茄钟</h1><p id="mf-session">FOCUS · 第 01 轮</p></div>
+    <div class="mf-modes" role="group" aria-label="计时模式">
+      <button type="button" data-focus-mode="focus" aria-pressed="true">专注</button>
+      <button type="button" data-focus-mode="break" aria-pressed="false">短休</button>
+    </div>
+  </header>
+  <div class="mf-body">
+    <label class="mf-task">
+      <span class="mf-task-caption">关联日程</span>
+      <strong id="mf-task-title">自由专注</strong>
+      <span id="mf-task-time"></span>
+      <span class="mf-switch" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></svg>切换
+      </span>
+      <select id="mf-task-select" aria-label="切换关联日程"><option value="">自由专注</option></select>
+    </label>
+    <div class="mf-dial">
+      <span class="focus-time" role="timer" aria-label="剩余时间">25:00</span>
+      <strong class="focus-status" role="status">准备专注</strong>
+      <small id="mf-length">25 分钟</small>
+    </div>
+    <div class="mf-actions">
+      <button type="button" data-focus-toggle>开始专注</button>
+      <button type="button" data-focus-reset disabled>重置</button>
+    </div>
+    <div class="mf-settings">
+      <button type="button" id="mf-strict" aria-pressed="false" title="开启后，中断计时前会请你确认">严格模式 · 关</button>
+    </div>
+    <FocusDuration />
+    <p id="mf-hint" role="status" hidden></p>
+    <dl class="mf-stats">
+      <div><dt>今日专注</dt><dd><span id="mf-minutes">0</span><small id="mf-unit"> 分钟</small></dd></div>
+      <div><dt>已完成</dt><dd><span id="mf-rounds">0</span><small> 轮</small></dd></div>
+      <div><dt>今日进度</dt><dd><span id="mf-percent">0%</span></dd><progress id="mf-meter" aria-label="今日待办完成率" max="100" value="0"></progress></div>
+    </dl>
+  </div>
+</section>

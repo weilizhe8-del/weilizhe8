@@ -17,6 +17,9 @@ function installPersonalData(data, snapshot = recoverySnapshot, checkpoint) {
     for (const item of data.plans) personalPlans.push(item);
   }
   bookmarks=data.bookmarks || [];
+  shelfOrder=data.shelfOrder || [];
+  hiddenSites=data.hiddenSites || [];
+  endedCourses=new Set(data.endedCourses || []);
   homePlatforms=data.homePlatforms ?? null;
   synced=data.synced;
   timeChanges=data.timeChanges || {};
@@ -53,6 +56,8 @@ function openEntryForm(item=null) {
   // Existing shared projects can have several courses; leave these inherited on edit.
   $('entry-course').value=item ? (item.courses?.length===1 ? item.courses[0] : '') : filter.startsWith('c:') ? filter.slice(2) : '';
   $('entry-brief').value=item?.brief || '';
+  $('requirement-label').textContent=item?.submissionChecks?'MIPS 提交入口':'要求链接';
+  $('submit-label').textContent=item?.submissionChecks?'OOP 提交入口':'提交链接';
   $('entry-requirement').value=item ? requirementLinks.get(item.id) || '' : '';
   $('entry-link').value=item ? taskLinks.get(item.id) || '' : '';
   $('entry-extra').open=Boolean($('entry-brief').value || $('entry-requirement').value || $('entry-link').value);
@@ -78,6 +83,7 @@ entryForm.onsubmit=e=>{
     time:undated?'':$('entry-time').value,source:$('entry-source').value.trim(),brief:$('entry-brief').value.trim(),
     project,courses:course?[Number(course)]:(projectsById.get(project)?.courses || [])};
   const data=personalData();
+  if(editingEntry?.submissionChecks) item.submissionChecks=editingEntry.submissionChecks;
   if (editingEntry?.endTime && item.time && ['plan','attendance'].includes(item.type)) {
     const duration=timeMinutes(editingEntry.endTime)-timeMinutes(editingEntry.time);
     const end=Math.min(1439,timeMinutes(item.time)+duration);

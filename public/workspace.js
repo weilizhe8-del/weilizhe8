@@ -5,7 +5,7 @@ let activeSession=null;
 let dragEffect='';
 const taskDragType='application/x-student-desk-task';
 const weekday=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'UTC'});
-const displayDay=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'short',timeZone:'UTC'});
+const displayDay=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',timeZone:'UTC'});
 
 function canScheduleStudy(t) {
   return ['deadline','quiz'].includes(t.type) && !done.has(t.id);
@@ -109,7 +109,10 @@ function workCard(t,label,time,compact=false) {
   check.checked=done.has(t.id);
   check.setAttribute('aria-label',(t.type==='deadline'?'手动标记已提交：':'标记已完成：')+t.title);
   const heading=node('div',null,'task-heading');
-  heading.append(check,open);
+  if(t.submissionChecks) {
+    heading.append(open);
+    meta.append(node('small',submissionProgress(t)));
+  } else heading.append(check,open);
   item.append(node('div',[owner(t),source(t)].filter(Boolean).join(' · '),'owner'),heading,meta);
   check.onchange=()=>{
     const checks=[...$('desk-columns').querySelectorAll('.task-check')];
@@ -134,19 +137,58 @@ let timelineDate='';
 $('timeline-range').onclick=()=>{
   fullDay=!fullDay;
   timelineDay(list());
+  if(fullDay) {
+    const start=$('hours').querySelector('[data-time="08:00"]');
+    if(start) $('hour-scroll').scrollTop+=start.getBoundingClientRect().top-$('hour-scroll').getBoundingClientRect().top;
+  }
 };
 
+// Only simultaneous blocks share width. Keep even short appointments large enough to click.
+function timelineColumns(intervals, dayEnd) {
+  let group=[], ends=[];
+  const placed=[];
+  function flush() {
+    for(const block of group) placed.push({...block,columns:ends.length});
+    group=[];ends=[];
+  }
+  for(const block of intervals) {
+    const visualStart=Math.min(block.start,dayEnd-30);
+    if(ends.length && ends.every(end=>end<=visualStart)) flush();
+    let column=ends.findIndex(end=>end<=visualStart);
+    if(column<0) column=ends.length;
+    const visualEnd=Math.min(dayEnd, Math.max(visualStart+30,block.end));
+    ends[column]=visualEnd;
+    group.push({...block,visualStart,visualEnd,column});
+  }
+  flush();
+  return placed;
+}
+function updateTimelineClock() {
+  const grid=$('hours'),line=$('daily-now');
+  if(!line) return;
+  const time=nowTime(),minute=timeMinutes(time);
+  const onToday=selectedDay===todayKey();
+  const first=Number(grid.dataset.first),last=Number(grid.dataset.last);
+  line.hidden=!onToday || minute<first || minute>=last;
+  if(!line.hidden) {
+    line.style.top=((minute-first)/(last-first)*100)+'%';
+    line.firstElementChild.textContent=time;
+  }
+  for(const block of grid.querySelectorAll('.time-block')) {
+    block.classList.toggle('is-current',onToday && minute>=Number(block.dataset.start) && minute<Number(block.dataset.end));
+  }
+}
+setInterval(()=>{if(!document.hidden && !$('desk').hidden) updateTimelineClock();},30_000);
 function timelineDay(tasks) {
   const scroller=$('hour-scroll');
   const previousScroll=timelineDate===selectedDay ? scroller.scrollTop : 0;
   timelineDate=selectedDay;
-  $('timeline-day').textContent=displayDay.format(calendarDate(selectedDay)).replace(/(周.)$/,' · $1');
   $('timeline-range').textContent=fullDay?'收起全天':'显示全天';
   $('timeline-range').setAttribute('aria-pressed',String(fullDay));
   scroller.classList.toggle('full-day',fullDay);
   const due=$('timeline-due'); due.replaceChildren();
   for(const {t,label,time} of entriesOn(tasks,selectedDay)) {
-    if (['deadline','quiz'].includes(t.type) || !time) {
+    if (['deadline','quiz'].includes(t.type)) {
       const action=t.type==='deadline' && label!=='开放'?'截止':label;
       const row=button('',()=>showTask(t),'timeline-notice '+t.type);
       row.append(node('span',action,'notice-kind'),node('strong',t.title),node('small',time || '时间待定'));
@@ -155,58 +197,54 @@ function timelineDay(tasks) {
   }
 
   const intervals=busyIntervals(tasks,selectedDay);
-  const slots=new Map();
-  for(const interval of intervals) {
-    const slot=Math.floor(interval.start/30)*30;
-    if(!slots.has(slot)) slots.set(slot,[]);
-    slots.get(slot).push(interval);
-  }
   $('timeline-empty').hidden=intervals.length>0;
-  const first=fullDay?0:intervals.length?Math.max(0,Math.floor(intervals[0].start/60)-1):8;
-  const last=fullDay?24:intervals.length?Math.min(24,Math.ceil(Math.max(...intervals.map(b=>b.end))/60)+1):12;
+  const first=fullDay?0:Math.min(8,...intervals.map(b=>Math.floor(b.start/60)));
+  const last=fullDay?24:Math.min(24,Math.max(20,...intervals.map(b=>Math.ceil(b.end/60))));
   const grid=$('hours');grid.replaceChildren();
+  grid.dataset.first=String(first*60); grid.dataset.last=String(last*60);
   for(let hour=first;hour<last;hour++) {
-    let next=hour;
-    while(!fullDay && next<last && !slots.has(next*60) && !slots.has(next*60+30)) next++;
-    if(next-hour>=3 && intervals.length) {
-      const start=hour;
-      const gap=button(clockTime(start*60)+'–'+clockTime(next*60)+'　展开时段',()=>{
-        fullDay=true;timelineDay(list());
-        const target=grid.querySelector('[data-time="'+clockTime(start*60)+'"]');
-        $('hour-scroll').scrollTop=target.getBoundingClientRect().top-$('hour-scroll').getBoundingClientRect().top;
-        $('timeline-range').focus({preventScroll:true});
-      },'time-gap');
-      grid.append(gap);hour=next-1;continue;
-    }
     const row=node('div',null,'hour');
     row.append(node('span',clockTime(hour*60),'hour-label'));
     for(const minute of [hour*60,hour*60+30]) {
       const slot=node('div',null,'half-hour');
       slot.dataset.time=clockTime(minute);
-      const items=slots.get(minute) || [];
-      if(items.length>1) slot.classList.add('is-crowded');
-      for(const {task,start,end} of items) {
-        const collision=intervals.some(b=>b.task.id!==task.id && b.start<end && b.end>start);
-        const card=button('',()=>showTask(task),'time-block '+task.type+(collision?' is-overlap':''));
-        const range=task.endTime?task.time+'–'+task.endTime:task.time;
-        const meta=node('small',range);
-        if(collision) meta.append(' ',node('span','重叠','overlap-pill'));
-        card.append(node('strong',task.title),meta);
-        card.title=task.title+' · '+when(task);
-        bindTaskDrag(card,task,'move');
-        slot.append(card);
-      }
       row.append(slot);
     }
     grid.append(row);
   }
+  const layer=node('div',null,'time-events');
+  const span=(last-first)*60;
+  const blocks=timelineColumns(intervals,last*60);
+  grid.classList.toggle('has-short-overlap',blocks.some(b=>b.columns>1 && b.end-b.start<56));
+  for(const {task,start,end,visualStart,visualEnd,column,columns} of blocks) {
+    const card=button('',()=>showTask(task),'time-block '+task.type);
+    card.dataset.start=String(start);card.dataset.end=String(end);
+    card.classList.toggle('is-short',end-start<56);
+    card.classList.toggle('is-parallel',columns>1);
+    card.classList.toggle('is-done',done.has(task.id));
+    const range=task.endTime?task.time+'–'+task.endTime:task.time;
+    const meta=node('small',range);
+    card.append(meta,node('strong',task.title));
+    if(end-start>=80) card.append(node('span',task.kind || kind[task.type],'time-kind'));
+    card.title=task.title+' · '+when(task);
+    card.setAttribute('aria-label',task.title+'，'+range);
+    card.style.top=(visualStart-first*60)/span*100+'%';
+    card.style.height='calc('+((visualEnd-visualStart)/span*100)+'% - 2px)';
+    card.style.left=column/columns*100+'%';
+    card.style.width='calc('+100/columns+'% - 3px)';
+    bindTaskDrag(card,task,'move');
+    layer.append(card);
+  }
+  const line=node('div',null,'daily-now');line.id='daily-now';line.hidden=true;
+  line.setAttribute('aria-hidden','true');line.append(node('span'));
+  grid.append(layer,line);
+  updateTimelineClock();
   scroller.scrollTop=previousScroll;
 }
 function dropSlot(e) {
-  const row=e.target.closest('.hour');
-  if(!row) return null;
-  const second=row.lastElementChild;
-  return e.target.closest('.half-hour') || (e.clientY>=second.getBoundingClientRect().top?second:second.previousElementSibling);
+  const grid=$('hours'),bounds=grid.getBoundingClientRect();
+  const slots=grid.querySelectorAll('.half-hour');
+  return slots[Math.floor((e.clientY-bounds.top)/bounds.height*slots.length)] || null;
 }
 $('hours').ondragover=e=>{
   const slot=dropSlot(e);
@@ -235,29 +273,142 @@ $('hours').ondrop=e=>{
   render();
   $('desk-message').textContent='已移动至 '+block.time+'–'+block.endTime+(conflict?'，与「'+conflict.task.title+'」重叠。':'。');
 };
+function setDailyView(board) {
+  $('daily-board').hidden=!board;
+  $('daily-schedule').hidden=board;
+  $('desk-board-view').setAttribute('aria-pressed',String(board));
+  $('desk-day-view').setAttribute('aria-pressed',String(!board));
+  $('daily-view-name').textContent=board?'双日看板':'日程时间轴';
+}
+$('desk-day-view').onclick=()=>setDailyView(false);
+$('desk-board-view').onclick=()=>setDailyView(true);
+$('phone-show-timeline').onclick=()=>setDailyView(false);
+$('daily-add-task').onclick=()=>{
+  addOnDay(selectedDay);
+  $('entry-type').value='plan';
+};
+$('daily-add-block').onclick=()=>{
+  addOnDay(selectedDay);
+  $('entry-type').value='plan';
+  const start=selectedDay===todayKey()?Math.ceil(timeMinutes(nowTime())/30)*30:9*60;
+  $('entry-time').value=clockTime(Math.min(start,23*60+30));
+};
+function renderDailyTasks(tasks) {
+  const entries=[...new Map(entriesOn(tasks,selectedDay).map(entry=>[entry.t.id,entry])).values()];
+  const {completed,total,percent}=deskDayProgress(tasks,selectedDay);
+  $('desk-count').textContent=total+' 项安排 · 已完成 '+percent+'%';
+  $('daily-list-title').textContent=selectedDay===todayKey()?'今日待办':'当日待办';
+  $('daily-list-count').textContent=percent+'% · '+completed+' / '+total;
+  const checklist=$('daily-checklist');
+  checklist.replaceChildren();
+  for(const {t,time} of entries) {
+    const row=node('div',null,'daily-task'+(done.has(t.id)?' is-done':''));
+    const open=button(t.title,()=>showTask(t),'daily-task-title');
+    if(t.submissionChecks) {
+      const check=button('↗',()=>showTask(t),'daily-task-details');
+      check.setAttribute('aria-label','核查 '+t.title+'，'+submissionProgress(t));
+      row.append(check);
+    } else {
+      const check=node('input');
+      check.type='checkbox';check.checked=done.has(t.id);
+      check.dataset.task=t.id;
+      check.setAttribute('aria-label',(t.type==='deadline'?'手动标记已提交：':'标记已完成：')+t.title);
+      check.onchange=()=>{
+        const saved=toggleTaskDone(t);
+        checklist.querySelector('input[data-task="'+CSS.escape(t.id)+'"]')?.focus({preventScroll:true});
+        if(!saved) $('desk-message').textContent='浏览器存储写入失败，此次修改仅在当前页面有效。';
+      };
+      row.append(check);
+    }
+    row.append(open);
+    if(t.submissionChecks) row.append(node('small',submissionProgress(t)));
+    else if(time) row.append(node('small',time));
+    if(canScheduleStudy(t)) bindTaskDrag(row,t,'copy');
+    checklist.append(row);
+  }
+  if(!entries.length) checklist.append(node('p','当天暂无待办。','empty'));
+}
+function updatePhoneDaySummary() {
+  const summary=$('phone-desk-count');
+  const focused=window.deskFocusStats?.(selectedDay)?.minutes ?? 0;
+  summary.textContent=summary.dataset.count+' 项日程 · 已专注 '+Math.floor(focused)+' 分钟';
+}
+window.addEventListener('desk-focus-updated',updatePhoneDaySummary);
+function renderPhoneWeek(tasks,date) {
+  const today=todayKey();
+  const first=addDays(selectedDay,-((date.getUTCDay()+6)%7));
+  const weekdays='一二三四五六日';
+  const scheduleHash=day=>'#desk/'+day;
+  $('phone-prev-week').href=scheduleHash(addDays(selectedDay,-7));
+  $('phone-next-week').href=scheduleHash(addDays(selectedDay,7));
+  $('phone-today').href=scheduleHash(today);
+  $('phone-today').hidden=selectedDay===today;
+  // Patch an existing week in place so keyboard focus survives a date change.
+  const days=$('phone-week-days');
+  if(days.dataset.first!==first) {
+    days.replaceChildren(...Array.from(weekdays,(name,index)=>{
+      const key=addDays(first,index);
+      const link=node('a',null,'phone-week-day');
+      link.href=scheduleHash(key);
+      link.append(node('span',name),node('strong',key.slice(-2)));
+      return link;
+    }));
+    days.dataset.first=first;
+  }
+  for(const link of days.children) {
+    const key=link.hash.slice(6);
+    if(key===selectedDay) link.setAttribute('aria-current','date');
+    else link.removeAttribute('aria-current');
+    link.classList.toggle('is-today',key===today);
+    link.setAttribute('aria-label',key+' 星期'+link.firstChild.textContent+(key===today?'，今天':''));
+  }
+  const entries=entriesOn(tasks,selectedDay);
+  $('phone-desk-count').dataset.count=String(new Set(entries.map(entry=>entry.t.id)).size);
+  updatePhoneDaySummary();
+  const untimed=entries.filter(({t})=>!t.time && ['plan','attendance'].includes(t.type));
+  const panel=$('phone-unscheduled');
+  if(panel.dataset.day!==selectedDay) panel.open=untimed.length>0 && untimed.length<=3;
+  panel.dataset.day=selectedDay;
+  panel.hidden=!untimed.length;
+  panel.querySelector('summary').textContent='未排时段 · '+untimed.length+' 项';
+  panel.querySelector('div').replaceChildren(...untimed.map(({t})=>{
+    const row=button('',()=>showTask(t),'phone-untimed-row');
+    row.append(node('span',done.has(t.id)?'已完成':kind[t.type]),node('strong',t.title));
+    return row;
+  }));
+}
 function renderWorkspace(tasks) {
+  if (!$('desk').hidden && location.hash.startsWith('#desk/') && location.hash.slice(6)!==selectedDay)
+    history.replaceState(history.state,'','#desk/'+selectedDay);
   if(selectedDay!==boardStart && selectedDay!==addDays(boardStart,1)) boardStart=selectedDay;
   const week=teachingWeek(selectedDay);
-  $('desk-date').textContent=semesterTerm.name+(week?' · 教学第 '+week+' 周':'')+' · 内置排期为示例';
+  const date=calendarDate(selectedDay);
+  $('desk-date').textContent='每日计划'+(week?' / 教学第 '+week+' 周':' / '+date.getUTCFullYear());
+  $('desk-day').dateTime=selectedDay;
+  $('desk-day').textContent=displayDay.format(date);
+  $('desk-weekday').textContent=weekday.format(date);
+  const weekdayShort=['SUN','MON','TUE','WED','THU','FRI','SAT'][date.getUTCDay()];
+  $('desk-weekday').append(node('span',' / '+weekdayShort,'phone-detail'));
+  renderDailyTasks(tasks);
+  renderPhoneWeek(tasks,date);
   const columns=$('desk-columns');columns.replaceChildren();
   for(const day of [boardStart,addDays(boardStart,1)]) {
     const col=node('section',null,'board-day'+(day===selectedDay?' is-selected':''));
     const head=node('div',null,'column-heading');
     const title=button(day===todayKey()?'今天':day===addDays(todayKey(),1)?'明天':weekday.format(calendarDate(day)),()=>{
-      selectedDay=day;render();
+      selectedDay=day;setDailyView(false);render();
     },'');
     title.setAttribute('aria-pressed',String(selectedDay===day));title.title='查看当天时间轴';
     title.append(node('small',shortDate(day)));
     const add=button('＋',()=>addOnDay(day),'add-day');add.setAttribute('aria-label','为 '+day+' 新建安排');
     head.append(title,add);col.append(head);
     const entries=entriesOn(tasks,day);
-    const taskIds=new Set(entries.map(entry=>entry.t.id));
-    if(taskIds.size) {
-      const finished=[...taskIds].filter(id=>done.has(id)).length;
+    const {total,completed,percent}=deskDayProgress(tasks,day);
+    if(total) {
       const summary=node('div',null,'day-progress');
       const meter=node('progress');
-      meter.max=taskIds.size;meter.value=finished;meter.setAttribute('aria-label',shortDate(day)+'完成进度');
-      summary.append(node('span','已完成 '+finished+' / '+taskIds.size),meter);
+      meter.max=100;meter.value=percent;meter.setAttribute('aria-label',shortDate(day)+'完成进度');
+      summary.append(node('span',percent+'% · 已完成 '+completed+' / '+total),meter);
       col.append(summary);
     }
     for(const {t,label,time} of entries) col.append(workCard(t,t.type==='deadline' && label!=='开放'?'截止':label,time));
@@ -287,26 +438,24 @@ function renderOverview(tasks) {
   renderHomePlatforms();
   const today=todayKey();
   const week=teachingWeek(today);
-  const date=new Intl.DateTimeFormat('zh-CN',{dateStyle:'full',timeZone:'UTC'}).format(calendarDate(today));
-  $('overview-date').textContent=date+(week?' · 教学第 '+week+' 周':'');
-  const hour=Number(nowTime().slice(0,2));
-  $('overview-greeting').textContent=hour<6?'夜深了。':hour<11?'早上好。':hour<14?'中午好。':hour<18?'下午好。':'晚上好。';
+  const date=calendarDate(today);
+  $('overview-date').textContent=date.getUTCFullYear()+' 年'+(week?' · 教学第 '+week+' 周':'');
+  $('overview-day').textContent=(date.getUTCMonth()+1)+'月'+date.getUTCDate()+'日';
+  $('overview-weekday').textContent=weekday.format(date);
 
   const entries=entriesOn(tasks,today);
-  const todayIds=new Set(entries.map(entry=>entry.t.id));
-  const finished=[...todayIds].filter(id=>done.has(id)).length;
-  const progress=$('overview-progress');
-  if(todayIds.size) {
-    const meter=node('progress');
-    meter.max=todayIds.size; meter.value=finished;
-    meter.setAttribute('aria-label','今日完成进度');
-    progress.replaceChildren(node('span','已完成 '+finished+' / '+todayIds.size),meter);
-  } else progress.replaceChildren();
+  const progress=deskDayProgress(tasks,today);
+  const current=nowTime();
+  const nextEntry=entries.find(({t,time})=>time && time>=current && !done.has(t.id));
   const todayRows=entries.map(({t,label,time})=>{
     const row=button('',()=>showTask(t),'overview-item'+(done.has(t.id)?' is-done':''));
     const body=node('span',null,'overview-item-body');
     const status=done.has(t.id)?'已完成':label==='交付'?'截止':label;
     body.append(node('strong',t.title),node('small',owner(t)+' · '+status));
+    if(t===nextEntry?.t && time===nextEntry.time && label===nextEntry.label) {
+      row.classList.add('is-next');
+      body.lastChild.append(' · 下一项');
+    }
     row.append(node('span',time || '待定','overview-time'),body,node('span','›','arrow'));
     return row;
   });
@@ -317,7 +466,7 @@ function renderOverview(tasks) {
   const assignments=tasks.filter(t=>t.type==='deadline' && t.date && !done.has(t.id));
   const upcoming=assignments.filter(t=>t.date>=today && t.date<=end);
   const earlier=assignments.filter(t=>t.date<today);
-  $('overview-summary').textContent='今天有 '+(todayIds.size-finished)+' 项安排待处理，未来 7 天有 '+upcoming.length+' 份作业要交。';
+  $('overview-summary').textContent='今日 '+progress.total+' 项安排 · 已完成 '+progress.percent+'%';
   const due=$('overview-due');
   const expanded=due.querySelector('details')?.open;
   due.replaceChildren(...upcoming.map(taskRow));
@@ -328,15 +477,28 @@ function renderOverview(tasks) {
     past.append(node('summary','此前逾期 · '+earlier.length+' 份'),...earlier.reverse().map(taskRow));
     due.append(past);
   }
+  const monday=addDays(today,-((date.getUTCDay()+6)%7));
+  const days=Array.from({length:7},(_,i)=>{
+    const key=addDays(monday,i);
+    const count=new Set(entriesOn(tasks,key).map(entry=>entry.t.id)).size;
+    const link=node('a',null,'overview-week-day');
+    link.href='#desk/'+key;
+    if(key===today) link.setAttribute('aria-current','date');
+    link.setAttribute('aria-label',key+'，'+count+' 项安排，打开每日计划');
+    link.append(node('small','周'+'一二三四五六日'[i]),node('strong',String(calendarDate(key).getUTCDate())),node('span',count?count+' 项':'空闲'));
+    return link;
+  });
+  $('overview-week').replaceChildren(...days);
 }
+$('overview-new').onclick=()=>addOnDay(todayKey());
 $('overview-plan').onclick=()=>moveBoard(todayKey());
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden && !$('overview').hidden) renderOverview(list());
 });
 $('desk-new').onclick=()=>addOnDay(selectedDay);
 function moveBoard(day) {boardStart=day;selectedDay=day;$('desk-message').textContent='';render();}
-$('desk-prev').onclick=()=>moveBoard(addDays(boardStart,-1));
-$('desk-next').onclick=()=>moveBoard(addDays(boardStart,1));
+$('desk-prev').onclick=()=>moveBoard(addDays(selectedDay,-1));
+$('desk-next').onclick=()=>moveBoard(addDays(selectedDay,1));
 $('desk-today').onclick=()=>moveBoard(todayKey());
 $('queue-scope').onchange=()=>renderWorkspace(list());
 route();render();

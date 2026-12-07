@@ -1,5 +1,16 @@
+---
+import StudyNotebook from '../components/StudyNotebook.astro';
+import { loadNotebookPreview } from '../lib/notebook-preview.js';
+import FocusClock from '../components/FocusClock.astro';
+import MobileFocus from '../components/MobileFocus.astro';
+import MobileTasks from '../components/MobileTasks.astro';
+import phoneStyles from '../../android/app/src/main/res/raw/mobile_ui.css?url';
+import phoneControls from '../../android/app/src/main/res/raw/mobile_controls.js?url';
+const localPreview = import.meta.env.DEV || process.env.KEJIAN_OFFLINE_PREVIEW === '1';
+const notebookSeed = localPreview ? await loadNotebookPreview() : [];
+---
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="kj-web">
 <head>
   <meta charset="utf-8">
   <link rel="canonical" href="https://weilizhe8.com/">
@@ -8,62 +19,127 @@
   <link rel="stylesheet" href="desk.css">
   <link rel="stylesheet" href="planner.css">
   <link rel="stylesheet" href="workspace.css">
-  <script defer src="catalog.js"></script>
-  <script defer src="schedule-data.js"></script>
-  <script defer src="desk.js"></script>
-  <script defer src="planner.js"></script>
-  <script defer src="personal.js"></script>
-  <script defer src="backup.js"></script>
-  <script defer src="bookmarks.js"></script>
-  <script defer src="workspace.js"></script>
-  <script defer src="course-import.js"></script>
-  <script defer src="canvas-feed.js"></script>
-  <script is:inline type="module" src="/cloud-sync.js"></script>
+  <link rel="stylesheet" id="kejian-android-style" href={phoneStyles}>
+  <link rel="stylesheet" href="/workbench-grid.css">
+  <link rel="stylesheet" href="/daily-grid.css">
+  <link rel="stylesheet" href="/desk-rail.css">
+  <link rel="stylesheet" href="/overview-grid.css">
+  <link rel="stylesheet" href="/mobile-schedule.css">
+  <link rel="stylesheet" href="/mobile-focus.css">
+  <link rel="stylesheet" href="/mobile-tasks.css">
+  <script is:inline defer src="/catalog.js"></script>
+  <script is:inline defer src="/schedule-data.js"></script>
+  <script is:inline defer src="/desk.js"></script>
+  <script is:inline defer src="/planner.js"></script>
+  <script is:inline defer src="/personal.js"></script>
+  <script is:inline defer src="/backup.js"></script>
+  <script is:inline defer src="/bookmarks.js"></script>
+  <script is:inline defer src="/workspace.js"></script>
+  <script is:inline defer src="/desk-rail.js"></script>
+  <script is:inline defer src="/focus-clock.js"></script>
+  <script is:inline defer src="/mobile-tasks.js"></script>
+  <script is:inline defer src="/course-import.js"></script>
+  <script is:inline defer src="/canvas-feed.js"></script>
+  {!localPreview && <script is:inline type="module" src="/cloud-sync.js"></script>}
+  <script is:inline defer src={phoneControls}></script>
 </head>
 <body>
   <header class="top"><div class="top-inner">
+    <button type="button" id="rail-toggle" aria-expanded="true" aria-label="收起侧边栏" title="收起侧边栏">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14m6-10-3 3 3 3"/></svg>
+    </button>
     <a class="brand" href="#overview"><span class="desk-mark" aria-hidden="true"></span>课间<span class="brand-sub">学生工作台</span></a>
-    <nav aria-label="主要栏目"><a href="#overview"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>总览</a><a href="#desk"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4m8-4v4M4 9h16m-12 6 2.5 2.5L16 12"/></svg>每日计划</a><a href="#calendar"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m3 0h2m-7 3h2"/></svg>月历</a><a href="#inbox"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 6 5h12l3 9.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 14h5l2 3h4l2-3h5"/></svg>收件箱</a><a href="#courses"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.5-2-6-2.5-10-1v14c4-1.5 7.5-1 10 1 2.5-2 6-2.5 10-1V5c-4-1.5-7.5-1-10 1Zm0 0v14"/></svg>课程</a><a href="#projects"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Zm0 2h18"/></svg>项目库</a><a href="#tools"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 13h20m-12-1v3h4v-3"/></svg>工具架</a></nav>
-    <div class="side-group side-projects"><h2>课程与项目</h2><div id="desk-pins"></div></div>
-    <div class="side-group side-links"><h2>常用入口</h2><div id="desk-tools"></div></div>
+    <nav aria-label="主要栏目"><a href="#overview"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>总览</a><a href="#desk"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4m8-4v4M4 9h16m-12 6 2.5 2.5L16 12"/></svg>每日计划</a><a href="#notebook"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m-6-13h4m-4 4h4m-4 4h4m5-8h5"/></svg>复习笔记</a><a href="#calendar"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h2m3 0h2m-7 3h2"/></svg>月历</a><a href="#inbox"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14.5 6 5h12l3 9.5V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 14h5l2 3h4l2-3h5"/></svg>收件箱</a><a href="#courses"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2.5-2-6-2.5-10-1v14c4-1.5 7.5-1 10 1 2.5-2 6-2.5 10-1V5c-4-1.5-7.5-1-10 1Zm0 0v14"/></svg>课程</a><a href="#projects"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Zm0 2h18"/></svg>项目库</a><a href="#tools"><svg class="nav-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="12" rx="2"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M2 13h20m-12-1v3h4v-3"/></svg>工具架</a></nav>
+    <section id="desk-rail" aria-label="日期与进度">
+      <div class="rail-month">
+        <div class="rail-month-head">
+          <h2 id="rail-month-label" aria-live="polite"></h2>
+          <div class="rail-month-controls">
+            <button type="button" id="rail-prev" aria-label="小月历上个月" title="上个月"><span aria-hidden="true">‹</span></button>
+            <button type="button" id="rail-next" aria-label="小月历下个月" title="下个月"><span aria-hidden="true">›</span></button>
+          </div>
+        </div>
+        <div class="rail-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="rail-days" aria-label="选择每日计划日期" role="group"></div>
+      </div>
+      <div class="rail-progress">
+        <h2 id="rail-progress-title">今日进度</h2>
+        <div class="rail-progress-total"><strong id="rail-percent"></strong><span id="rail-fraction"></span></div>
+        <progress id="rail-meter" max="100" value="0" aria-labelledby="rail-progress-title"></progress>
+      </div>
+    </section>
+    <details class="side-group side-projects"><summary>课程与项目</summary><div id="desk-pins"></div></details>
+    <details class="side-group side-links"><summary>常用入口</summary><div id="desk-tools"></div></details>
     <span class="term"><i></i> 2026 秋季学期</span>
   </div></header>
   <main>
     <section id="overview" aria-label="工作台总览">
-      <header class="overview-head">
-        <div><p id="overview-date" class="eyebrow"></p><h1 id="overview-greeting">工作台总览</h1><p id="overview-summary"></p></div>
-        <a href="#desk" id="overview-plan" class="desk-primary">进入每日计划 →</a>
-      </header>
       <div class="overview-grid">
-        <section class="panel panel-today"><div class="panel-head"><h2>今日安排</h2><span id="overview-progress"></span></div><div id="overview-today"></div></section>
-        <section class="panel panel-due"><div class="panel-head"><h2>近期作业</h2><span>未来 7 天（含今天）</span></div><div id="overview-due"></div></section>
-      </div>
-      <section class="overview-platforms"><div class="panel-head"><h2>常用平台</h2><div class="platform-actions"><button class="text-button" id="manage-home-platforms">自定义</button><a class="text-button" href="#tools">工具架 →</a></div></div>
+        <header class="overview-head">
+          <p id="overview-date"></p>
+          <div class="overview-dateline"><h1 id="overview-day">工作台总览</h1><span id="overview-weekday"></span></div>
+          <div class="overview-header-actions"><p id="overview-summary"></p><button class="desk-primary" id="overview-new" type="button">＋ 新建安排</button></div>
+        </header>
+        <section class="panel panel-today">
+          <div class="panel-head"><h2>今日安排</h2><a href="#desk" id="overview-plan" class="text-button">每日计划 →</a></div>
+          <div id="overview-today"></div>
+        </section>
+        <section class="panel panel-due"><div class="panel-head"><h2>近期作业</h2><span>未来 7 天</span></div><div id="overview-due"></div></section>
+        <section class="overview-week" aria-labelledby="overview-week-title"><div class="panel-head"><h2 id="overview-week-title">本周安排</h2><a href="#calendar" class="text-button">查看月历 →</a></div><div id="overview-week"></div></section>
+        <aside class="overview-side" aria-label="专注与常用平台">
+        <FocusClock />
+        <section class="overview-platforms"><div class="panel-head"><h2>常用平台</h2><button class="text-button" id="manage-home-platforms">自定义</button></div>
         <div class="platform-links" id="platform-links"></div>
         <button id="more-platforms" class="text-button" aria-controls="platform-links" aria-expanded="false" hidden>展开其余平台</button>
-      </section>
-      <div class="footnote"><span id="cloud-status" role="status">正在检查账号同步…</span>
-        <button id="cloud-retry" class="text-button" type="button">立即同步</button>
-        <span id="cloud-conflict" hidden><button id="cloud-local" class="secondary" type="button">冲突项用本机版本</button> <button id="cloud-remote" class="secondary" type="button">冲突项用云端版本</button></span>
+        <a class="text-button" href="#tools">打开工具架 →</a>
+        </section>
+        </aside>
       </div>
-      <p class="footnote">内置课程排期为示例</p>
+      <div class="footnote overview-foot"><span id="cloud-status" role="status">{localPreview ? '本机预览 · 修改保存在此浏览器' : '正在检查账号同步…'}</span>
+        <button id="cloud-retry" class="text-button" type="button" hidden={localPreview}>立即同步</button>
+        {localPreview ? <a class="text-button" href="#desk/2026-11-21">查看示例日程</a> : <a class="text-button" href="/auth/account">登录设备</a>}
+        <span id="cloud-conflict" hidden><button id="cloud-local" class="secondary" type="button">冲突项用本机版本</button> <button id="cloud-remote" class="secondary" type="button">冲突项用云端版本</button></span>
+        <small>内置课程排期为示例</small>
+      </div>
     </section>
     <section id="desk" class="workspace" hidden>
-      <div class="desk-heading"><div><p id="desk-date"></p><h1>每日计划</h1></div><button class="desk-primary" id="desk-new">＋ 新建安排</button></div>
       <div class="desk-layout">
-        <section class="desk-board" aria-label="每日任务看板">
-          <div class="board-toolbar"><div class="desk-switch"><a href="#desk" aria-current="page">看板</a><a href="#calendar">月历</a></div><div class="day-controls"><button id="desk-prev" aria-label="前一天">‹</button><button id="desk-today">今天</button><button id="desk-next" aria-label="后一天">›</button></div></div>
-          <div id="desk-columns"></div>
-        </section>
-        <aside class="desk-agenda" aria-labelledby="timeline-day">
-          <div class="agenda-heading"><div><p>日程时间轴</p><h2 id="timeline-day"></h2></div><button id="timeline-range" class="range-button" aria-pressed="false" aria-controls="hours">显示全天</button></div>
+        <div class="daily-main">
+          <header class="desk-heading">
+            <div class="daily-heading-copy"><p id="desk-date">每日计划</p><h1><time id="desk-day"></time><span id="desk-weekday"></span></h1><p id="desk-count"></p><p class="phone-daily-summary phone-detail"><span id="phone-desk-count"></span><a id="phone-today" href="#desk" hidden>回到今天</a></p></div>
+            <div class="daily-actions">
+              <div class="desk-switch" aria-label="计划视图"><button type="button" id="desk-day-view" aria-pressed="true" aria-controls="daily-schedule">日程</button><button type="button" id="desk-board-view" aria-pressed="false" aria-controls="daily-board">双日看板</button><a href="#calendar">月历</a></div>
+              <button type="button" class="desk-primary" id="desk-new" aria-label="新建安排">＋ 新建<span class="desk-new-suffix">安排</span></button>
+            </div>
+          </header>
+          <nav class="phone-week phone-detail" id="phone-week" aria-label="按周选择日程">
+            <a id="phone-prev-week" aria-label="上一周" title="上一周">‹</a>
+            <div id="phone-week-days"></div>
+            <a id="phone-next-week" aria-label="下一周" title="下一周">›</a>
+          </nav>
+          <div class="board-toolbar">
+            <h2 id="daily-view-name">日程时间轴</h2>
+            <div class="day-controls"><button type="button" id="desk-prev" aria-label="前一天">‹</button><button type="button" id="desk-today">今天</button><button type="button" id="desk-next" aria-label="后一天">›</button></div>
+          </div>
+          <section class="daily-timeline" id="daily-schedule" aria-label="所选日期的日程时间轴">
           <div id="timeline-due"></div>
-          <p id="timeline-empty" hidden>当天还没有排好的时段。</p>
+          <details class="phone-unscheduled phone-detail" id="phone-unscheduled" hidden><summary></summary><div></div></details>
+          <p id="timeline-empty" hidden>当天暂无已排时段。<button type="button" id="daily-add-block">安排学习时间 ↗</button></p>
           <div id="hour-scroll"><div id="hours"></div></div>
-        </aside>
-        <section class="desk-backlog" aria-labelledby="backlog-title">
+          <div class="daily-range"><button type="button" id="timeline-range" class="range-button" aria-pressed="false" aria-controls="hours">显示全天</button></div>
+          </section>
+          <section class="desk-board" id="daily-board" aria-label="双日任务看板" hidden><button type="button" id="phone-show-timeline" class="phone-detail">← 返回日程时间轴</button><div id="desk-columns"></div></section>
+          <section class="desk-backlog" aria-labelledby="backlog-title">
           <div class="later-head"><h2 id="backlog-title">待安排</h2><select id="queue-scope" aria-label="待安排范围"><option value="week">近七天与逾期</option><option value="undated">日期待定</option><option value="all">全部未完成</option></select></div><div id="desk-queue"></div>
-        </section>
+          </section>
+        </div>
+        <aside class="daily-rail" aria-label="专注与待办">
+          <FocusClock />
+          <section class="daily-tasks"><div class="daily-tasks-head"><h2 id="daily-list-title">今日待办</h2><span id="daily-list-count"></span></div>
+            <div id="daily-checklist"></div>
+            <button type="button" class="daily-add" id="daily-add-task">＋ 添加待办</button>
+          </section>
+        </aside>
       </div><p id="desk-message" role="status"></p>
     </section>
     <section id="calendar" hidden>
@@ -106,9 +182,23 @@
         <section class="panel quick"><div class="panel-head"><h2>常用入口</h2><a href="#tools" class="text-button">全部 ↗</a></div><div id="shortcuts"></div></section>
       </aside></div>
     </section>
-    <section id="courses" hidden><div class="heading"><div><div class="eyebrow"><i></i> 2026 AUTUMN</div><h1>我的课程</h1></div><span class="demo">旧站本学期课程</span></div><div id="course-grid" class="grid"></div></section>
+    <section id="courses" hidden>
+      <div class="heading"><div><div class="eyebrow"><i></i> 2026 AUTUMN</div><h1>我的课程</h1></div><button type="button" id="jump-ended-courses" class="text-button" hidden>查看已结课 ↓</button></div>
+      <small role="status" id="course-status-message"></small>
+      <section class="course-section" aria-labelledby="active-course-heading">
+        <h2 id="active-course-heading">在上课 <small id="active-course-count"></small></h2>
+        <div id="course-grid" class="grid"></div>
+      </section>
+      <section class="course-section" aria-labelledby="ended-course-heading">
+        <h2 id="ended-course-heading" tabindex="-1">已结课 <small id="ended-course-count"></small></h2>
+        <div id="ended-course-grid" class="grid"></div>
+      </section>
+    </section>
     <section id="projects" hidden><div class="heading"><div><div class="eyebrow"><i></i> 课程 · 科研 · 创作</div><h1>项目库</h1></div><select id="project-group" aria-label="项目分类"></select></div><div id="project-grid" class="grid"></div></section>
-    <section id="tools" hidden><div class="heading"><div><div class="eyebrow"><i></i> BOOKMARKS</div><h1>工具架</h1></div><div class="platform-actions"><button id="manage-tool-platforms" class="secondary">管理首页入口</button><button id="add-bookmark" class="desk-primary">＋ 添加网站</button></div></div><div id="tool-grid"></div></section>
+    <section id="tools" hidden><div class="heading"><div><div class="eyebrow"><i></i> BOOKMARKS</div><h1>工具架</h1></div><div class="platform-actions"><button id="manage-tool-platforms" class="secondary">管理首页入口</button><button id="edit-shelf" class="desk-primary" aria-pressed="false" aria-controls="tool-grid">编辑工具架</button></div></div><p id="shelf-error" role="alert" hidden></p><div id="tool-grid"></div></section>
+    <MobileFocus />
+    <MobileTasks />
+    <StudyNotebook preview={localPreview} seed={notebookSeed} />
   </main>
   <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-top"><span class="eyebrow" id="detail-course"></span><button class="close" aria-label="关闭详情">×</button></div><h2 id="detail-title"></h2><p id="detail-meta"></p><div class="brief"><h3>安排说明</h3><p id="detail-brief"></p></div><div id="detail-links"></div><div id="personal-actions" hidden><button class="secondary" id="edit-personal">编辑安排</button> <button class="danger-button" id="delete-plan">删除安排</button></div><label for="next-step">下次从这里继续</label><textarea id="next-step" rows="2" placeholder="记下做到哪一步，或下次要打开哪份材料"></textarea><small id="save-status" role="status"></small><div class="dialog-actions"><button class="secondary close">返回</button><button class="primary" id="toggle-done"></button></div></dialog>
   <dialog id="project-dialog" aria-labelledby="project-name"><div class="dialog-top"><span class="eyebrow" id="project-category"></span><button class="close" aria-label="关闭项目">×</button></div><h2 id="project-name"></h2><p id="project-about"></p><div id="project-resources"></div><label for="project-note">项目下一步</label><textarea id="project-note" rows="2"></textarea><small id="project-status" role="status"></small><h3>项目安排</h3><div id="project-events"></div><form id="plan-form"><h3>添加到日历</h3><label>节点名称<input id="plan-name" required maxlength="120" placeholder="例如：复核实验结果"></label><div class="plan-times"><label>日期<input type="date" id="plan-date" required></label><label>时刻（可选）<input type="time" id="plan-time"></label></div><button class="primary">保存个人计划</button></form></dialog>
@@ -123,8 +213,8 @@
       <div class="plan-times"><label>关联课程<select id="entry-course"></select></label><label>关联项目<select id="entry-project"></select></label></div>
       <details id="entry-extra"><summary>说明与链接（可选）</summary>
         <label>安排说明<textarea rows="2" id="entry-brief"></textarea></label>
-        <label>要求链接<input type="url" id="entry-requirement" placeholder="https://…"></label>
-        <label>提交链接<input type="url" id="entry-link" placeholder="https://…"></label>
+        <label><span id="requirement-label">要求链接</span><input type="url" id="entry-requirement" placeholder="https://…"></label>
+        <label><span id="submit-label">提交链接</span><input type="url" id="entry-link" placeholder="https://…"></label>
       </details>
       <div class="dialog-actions"><button class="secondary close" type="button">取消</button><button class="primary">保存安排</button></div><p id="entry-status" role="status"></p>
     </form>
@@ -145,7 +235,7 @@
       <label>分类<input id="bookmark-category" list="bookmark-categories" maxlength="60" required></label>
       <datalist id="bookmark-categories"></datalist>
       <p id="bookmark-error" role="alert"></p>
-      <div class="dialog-actions"><button type="button" id="remove-bookmark" class="danger-button" hidden>删除网站</button><button type="button" class="secondary close">取消</button><button class="primary">保存网站</button></div>
+      <div class="dialog-actions"><button type="button" class="secondary close">取消</button><button class="primary">保存网站</button></div>
     </form>
   </dialog>
   <dialog id="restore-dialog" aria-labelledby="restore-title">

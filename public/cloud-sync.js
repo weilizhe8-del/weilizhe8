@@ -52,12 +52,14 @@ async function sync(preference) {
     const there = validateBackupData(remote.data ?? emptyDesk);
     const here = localData();
     const choice = conflict?.revision === remote.revision && sameValue(conflict.here, here) ? preference : undefined;
-    const merged = mergeDesk(cloudCheckpoint?.data ?? emptyDesk, here, there, choice);
+    const base = validateBackupData(cloudCheckpoint?.data ?? emptyDesk);
+    const merged = mergeDesk(base, here, there, choice);
     if (merged.conflicts.length && !choice) {
       conflict = { revision: remote.revision, here };
       $('cloud-conflict').hidden = false;
       const names = merged.conflicts.slice(0, 3).map(key => {
         if (key === 'home') return '常用平台顺序';
+        if (key === 'shelfOrder') return '工具架顺序';
         if (key.startsWith('task:')) return [...here.plans, ...there.plans].find(t => t.id === key.slice(5))?.title || '事项记录';
         return key.startsWith('site:') ? '收藏网站' : key.startsWith('project:') ? '项目笔记' : '示例状态';
       });
@@ -71,12 +73,12 @@ async function sync(preference) {
     const resolving = Boolean(choice && merged.conflicts.length);
     if (!sameValue(data, here) || resolving) {
       // Keep currently open editors and drag operations intact until the user finishes.
-      if (document.querySelector('dialog[open]') || document.querySelector('[draggable="true"]:active')) {
+      if (document.querySelector('dialog[open], [draggable="true"]:active, .shelf-dragging')) {
         status.textContent = '云端有更新，结束当前操作后同步。';
         return;
       }
       const alternative = resolving
-        ? validateBackupData(mergeDesk(cloudCheckpoint?.data ?? emptyDesk, here, there, choice === 'local' ? 'remote' : 'local').data)
+        ? validateBackupData(mergeDesk(base, here, there, choice === 'local' ? 'remote' : 'local').data)
         : recoverySnapshot;
       applySnapshot(data, checkpoint, alternative);
     } else if (remote.revision > 0 && cloudCheckpoint?.revision !== remote.revision) {

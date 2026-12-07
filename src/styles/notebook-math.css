@@ -1,0 +1,24 @@
+.nb-prose .nb-math-inline {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+}
+.nb-prose .nb-math-display {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: .35em 0;
+  margin: .85em 0;
+}
+.nb-prose .nb-math-display .katex-display {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+}
+.nb-prose .nb-math-inline .katex { font-size: 1.06em; }
+.nb-prose .nb-math-literal {
+  color: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: .92em/1.5 var(--nb-mono, monospace);
+}

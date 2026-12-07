@@ -1,10 +1,9 @@
 import { DurableObject } from 'cloudflare:workers';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { authenticate, loginWithPassword, sessionAction } from './password.js';
 import { feedUrl, readCanvas, applyEvents, hour, FeedError } from './canvas.js';
+import { validNotebookUpdate } from './notebook.js';
+import editionNotes from './notebook-edition.json';
 
-const issuer = 'https://cool-dawn-efca.cloudflareaccess.com';
-const audience = 'c4af3955c15f1c94d06f44172cffb5dda7348af34683005366fc4a36e4139496';
-const keys = createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer));
 const maxBytes = 1024 * 1024;
 
 function json(value, status = 200) {
@@ -43,11 +42,18 @@ export class StudentDesk extends DurableObject {
     this.sql = ctx.storage.sql;
     this.store = ctx.storage;
     this.sql.exec('CREATE TABLE IF NOT EXISTS desk (id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, data TEXT NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS notebook (id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, documents TEXT NOT NULL)');
     this.sql.exec("CREATE TABLE IF NOT EXISTS canvas (id INTEGER PRIMARY KEY, url TEXT, generation TEXT, checked INTEGER, total INTEGER, skipped INTEGER, message TEXT, previous TEXT)");
   }
   snapshot() {
     const [row] = this.sql.exec('SELECT revision, data FROM desk WHERE id = 1');
     return row ? { revision: row.revision, data: JSON.parse(row.data) } : { revision: 0, data: null };
+  }
+  passwordLogin(password, ip, remember) {
+    return loginWithPassword(this.sql, this.env.DESK_CREDENTIAL, password, ip, remember);
+  }
+  passwordSession(token, revoke) {
+    return sessionAction(this.sql, this.env.DESK_CREDENTIAL, token, revoke);
   }
   save(revision, data) {
     // There is no await between the version check and the write in this per-account object.
@@ -55,6 +61,34 @@ export class StudentDesk extends DurableObject {
     if (current.revision !== revision) return { conflict: true, revision: current.revision };
     this.sql.exec('INSERT OR REPLACE INTO desk (id, revision, data) VALUES (1, ?, ?)', revision + 1, JSON.stringify(data));
     return { revision: revision + 1 };
+  }
+  notebookSnapshot() {
+    const [row] = this.sql.exec('SELECT revision, documents FROM notebook WHERE id = 1');
+    const snapshot = row ? { revision: row.revision, documents: JSON.parse(row.documents) } : { revision: 0, documents: [] };
+    if (!editionNotes.length) return snapshot;
+    const edition = '2026-autumn-final-notes-v1';
+    this.sql.exec('CREATE TABLE IF NOT EXISTS notebook_editions (edition TEXT PRIMARY KEY)');
+    if ([...this.sql.exec('SELECT 1 FROM notebook_editions WHERE edition = ?', edition)].length) return snapshot;
+    const missing = editionNotes.filter(note => !snapshot.documents.some(existing =>
+      existing.id === note.id || existing.path === note.path || (note.taskId && existing.taskId === note.taskId)));
+    const documents = [...snapshot.documents, ...missing];
+    if (!validNotebookUpdate({revision:snapshot.revision, documents}) ||
+        new TextEncoder().encode(JSON.stringify({revision:snapshot.revision, documents})).byteLength > maxBytes) {
+      console.warn('Notebook edition exceeds validation or notebook size limit');
+      return snapshot;
+    }
+    this.ctx.storage.transactionSync(() => {
+      if (missing.length) this.saveNotebook(snapshot.revision, documents);
+      this.sql.exec('INSERT INTO notebook_editions (edition) VALUES (?)', edition);
+    });
+    return {revision:snapshot.revision + (missing.length ? 1 : 0), documents};
+  }
+  saveNotebook(revision, documents) {
+    const [row] = this.sql.exec('SELECT revision FROM notebook WHERE id = 1');
+    const current = row?.revision ?? 0;
+    if (current !== revision) return { conflict: true, revision: current };
+    this.sql.exec('INSERT OR REPLACE INTO notebook (id, revision, documents) VALUES (1, ?, ?)', current + 1, JSON.stringify(documents));
+    return { revision: current + 1 };
   }
   canvasStatus() {
     const [row]=this.sql.exec('SELECT checked,total,skipped,message FROM canvas WHERE id=1');
@@ -100,23 +134,30 @@ export class StudentDesk extends DurableObject {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const desk = await authenticate(request, env);
+    if (desk instanceof Response) return desk;
     const canvas=url.pathname==='/api/desk/v1/canvas';
-    if (!canvas && url.pathname !== '/api/desk/v1') return env.ASSETS.fetch(request);
-    if (!['GET', canvas?'POST':'PUT'].includes(request.method)) return json({ error: 'method' }, 405);
-    const token = request.headers.get('Cf-Access-Jwt-Assertion');
-    if (!token) return json({ error: 'login' }, 401);
-    let email;
-    try {
-      const { payload } = await jwtVerify(token, keys, { issuer, audience, algorithms: ['RS256'], requiredClaims: ['exp', 'email', 'sub'] });
-      if (typeof payload.email !== 'string' || !payload.email.trim()) return json({ error: 'login' }, 403);
-      email = payload.email.trim().toLowerCase();
-    } catch {
-      return json({ error: 'login' }, 403);
+    const notebook = url.pathname === '/api/desk/v1/notebook';
+    if (!canvas && !notebook && url.pathname !== '/api/desk/v1') {
+      const headers = new Headers(request.headers);
+      headers.delete('Cookie');
+      const asset = await env.ASSETS.fetch(new Request(request, { headers }));
+      const response = new Response(asset.body, asset);
+      response.headers.set('Cache-Control', 'private, no-store');
+      return response;
     }
-    const desk = env.DESKS.getByName(email);
+    if (!['GET', canvas?'POST':'PUT'].includes(request.method)) return json({ error: 'method' }, 405);
+    if (notebook && request.method === 'GET') return json(await desk.notebookSnapshot());
     if (request.method === 'GET') return json(canvas?await desk.canvasStatus():await desk.snapshot());
     if (request.headers.get('Origin') !== url.origin) return json({ error: 'origin' }, 403);
     if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') return json({ error: 'json' }, 415);
+    if (notebook) {
+      let update;
+      try { update = await readJson(request, maxBytes); } catch { return json({ error: 'invalid' }, 400); }
+      if (!validNotebookUpdate(update)) return json({ error: 'invalid-or-too-large' }, 422);
+      const result = await desk.saveNotebook(update.revision, update.documents);
+      return json(result, result.conflict ? 409 : 200);
+    }
     if(canvas){
       let body;try{body=await readJson(request,4096);}catch{return json({error:'请求格式无效。'},400);}
       if(!['preview','bind','refresh','disconnect'].includes(body?.action))return json({error:'未知操作。'},400);

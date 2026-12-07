@@ -1,13 +1,42 @@
 body {background:var(--wash)}
-.bookmark-pair {display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel-soft);transition:border-color .16s var(--ease)}
-.bookmark-pair:hover {border-color:var(--accent-line)}
-.bookmark-pair .tool-link {border:0;background:transparent}
-.bookmark-pair .text-button {padding:5px 8px;border-left:1px solid var(--line);flex:none}
+.course-section + .course-section {margin-top:32px;padding-top:24px;border-top:1px solid var(--line-strong)}
+.course-section > h2 {display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:19px}
+.course-section > h2 small {font-size:13px;font-weight:500;color:var(--muted)}
+.course-section .course-card {border-inline-start:3px solid var(--accent-line)}
+.course-card h3 {margin:9px 0 6px;font-size:17px;line-height:1.4}
+.course-card-head {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.course-card-head button {margin:0 0 0 auto;padding:4px 0}
+.course-status {display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:5px;background:var(--accent-soft);color:var(--accent-strong);font-size:12px;font-weight:650}
+.course-status::before {content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+.course-section .course-ended {background:var(--sidebar-bg);border:1px solid var(--line-strong);box-shadow:none}
+.course-ended .course-status {color:white;background:#4b5954}
+.course-ended .course-status::before {width:8px;height:4px;transform:translateY(-1px) rotate(-45deg);border:solid currentColor;border-width:0 0 2px 2px;border-radius:0;background:transparent}
+.course-ended .course-card-head button {color:var(--muted)}
+#course-status-message:not(:empty) {display:block;margin-bottom:10px;color:var(--muted)}
+.submission-list {margin:12px 0 18px;border:1px solid var(--line);border-radius:9px;padding:10px 14px}
+.submission-progress {font-size:13px;color:var(--accent);font-weight:650}
+.submission-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line);margin-top:6px}
+.submission-row strong {font-size:14px}
+.submission-row label {display:inline-flex;align-items:center;gap:5px;margin-left:auto;cursor:pointer;min-height:32px}
+.submission-row input {width:17px;height:17px;accent-color:var(--accent)}
+.shelf-chip,.shelf-add {display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:7px;max-width:100%;background:var(--panel-soft)}
+.shelf-chip {position:relative;user-select:none}
+.shelf-chip button {background:transparent;border:0;min-height:32px}
+.shelf-name {padding:5px 2px;font:inherit;font-size:13px;color:var(--ink);overflow-wrap:anywhere;text-align:left}
+.shelf-name:hover {text-decoration:underline}
+.shelf-chip .shelf-grip,.shelf-chip .shelf-remove,.shelf-add {width:32px;min-height:32px;justify-content:center;flex:none;color:var(--muted)}
+.shelf-grip {cursor:grab;touch-action:none}
+.shelf-chip .shelf-remove:hover {color:var(--deadline-ink)}
+.shelf-add {background:transparent;border-style:dashed;color:var(--accent);font-size:17px}
+.shelf-dragging {opacity:.5}
+.drop-before::before,.drop-after::after {content:'';position:absolute;top:1px;bottom:1px;width:3px;background:var(--accent);border-radius:2px;pointer-events:none}
+.drop-before::before {left:-5px}.drop-after::after {right:-5px}
+.tool-group.drop-group {outline:2px dashed var(--accent-line);outline-offset:-3px}
+@media(pointer:coarse){.shelf-chip button,.shelf-add {min-height:44px}.shelf-chip .shelf-grip,.shelf-chip .shelf-remove,.shelf-add {width:40px}}
 #tool-grid .tool-link,#tool-grid h2 {overflow-wrap:anywhere;min-width:0;max-width:100%}
 .tool-link {transition:background .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease)}
 .tool-link:hover {background:var(--paper);border-color:var(--accent-line);text-decoration:none}
-#bookmark-error {font-size:13px;color:var(--deadline-ink)}
-#remove-bookmark {margin-right:auto}
+#bookmark-error,#shelf-error {font-size:13px;color:var(--deadline-ink)}
 
 /* Sidebar: three clear tiers — primary nav, pinned projects, outbound bookmarks */
 .top {position:fixed;inset:0 auto 0 0;width:216px;background:var(--sidebar-bg);border:0;border-right:1px solid var(--line);z-index:3;overflow:auto}

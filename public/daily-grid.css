@@ -1,0 +1,177 @@
+/* Daily planning spread */
+#desk {
+  --daily-rule: #c8c4b8;
+  --daily-ink: #20211d;
+  --daily-orange: #d84619;
+  --hour-height: 54px;
+  --axis: 54px;
+  color: var(--daily-ink);
+}
+#desk .desk-layout {
+  display: grid;
+  grid-template: "schedule rail" auto / minmax(0, 1fr) clamp(230px, 23vw, 330px);
+  gap: 0;
+  align-items: stretch;
+}
+#desk .daily-main {grid-area:schedule; min-width:0}
+#desk .daily-rail {grid-area:rail; display:block; min-width:0; border-left:1px solid var(--line-strong)}
+#desk .desk-heading {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+  margin:0; padding:clamp(22px,2.5vw,38px) clamp(16px,2.1vw,32px) 22px;
+  border:0; border-bottom:1px solid var(--line-strong);
+}
+#desk .daily-heading-copy {min-width:0}
+#desk #desk-date {display:block; font-size:12px; letter-spacing:.045em; color:var(--muted); font-weight:650}
+#desk .desk-heading h1 {display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:8px 0; color:var(--daily-ink); line-height:1.06}
+#desk-day {font-size:clamp(34px,3.8vw,61px); font-weight:790; letter-spacing:-.065em; font-variant-numeric:tabular-nums}
+#desk-weekday {font-size:clamp(14px,1.35vw,20px); letter-spacing:-.025em; font-weight:550; white-space:nowrap}
+#desk #desk-count {font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums}
+#desk .daily-actions {display:grid; justify-items:end; gap:10px; flex:none}
+#desk .desk-switch,#desk .day-controls {
+  display:inline-flex; align-items:stretch; width:max-content; gap:0; padding:0;
+  background:transparent; border:1px solid var(--line-strong); border-radius:3px; overflow:hidden; box-shadow:none;
+}
+#desk .desk-switch :is(a,button),#desk .day-controls button {
+  display:inline-grid; place-items:center; min-height:29px; padding:2px 10px; margin:0; white-space:nowrap;
+  font-size:12px; font-weight:570; color:var(--ink); background:transparent;
+  border:0; border-radius:0; box-shadow:none; text-decoration:none;
+}
+#desk .desk-switch > * + *,#desk .day-controls > * + * {border-left:1px solid var(--line-strong)}
+#desk .desk-switch button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+#desk .desk-switch :is(a,button):hover,#desk .day-controls button:hover {background:#e3dfd2;color:var(--ink)}
+#desk #desk-new {
+  width:max-content; min-height:35px; padding:5px 14px; color:#fff;
+  background:#bd3912; border:1px solid #ad3412; border-radius:3px; box-shadow:none; font-size:14px; font-weight:650;
+}
+#desk #desk-new:hover {background:#9b300f; transform:none}
+#desk .board-toolbar {
+  display:flex; justify-content:space-between; align-items:center;
+  margin:0; padding:12px clamp(16px,2.1vw,32px);
+}
+#desk .board-toolbar h2,#desk .daily-tasks h2,#desk .later-head h2,.focus-clock h2 {margin:0; font-size:17px; font-weight:740; letter-spacing:-.025em}
+#desk .board-toolbar .kj-board-date {display:none}
+#desk .day-controls :is(#desk-prev,#desk-next) {font-size:19px; line-height:1; min-width:28px; padding-inline:6px}
+#desk .daily-timeline {min-width:0; padding:0 clamp(16px,2.1vw,32px) 16px}
+#desk #timeline-due:not(:empty) {display:grid; gap:0; margin:0 0 12px; padding:0; background:none; border:0; border-top:1px solid var(--daily-rule)}
+#desk .timeline-notice {padding:6px 0; border-bottom:1px solid var(--daily-rule); border-radius:0; color:var(--ink)}
+#desk .notice-kind {border:1px solid var(--line); border-radius:2px; padding:0 4px; background:none; color:var(--accent); white-space:nowrap}
+#desk .timeline-notice small {color:var(--muted)}
+#desk #timeline-empty {padding:0; margin:0 0 12px; font-size:12px}
+#desk #timeline-empty button {padding:2px 4px; font:inherit; color:var(--accent); text-underline-offset:3px; text-decoration:underline}
+#desk #hour-scroll {overflow-x:hidden}
+#desk #hour-scroll.full-day {max-height:68vh; overflow-y:auto; scrollbar-gutter:stable}
+#desk #hours {position:relative; padding:0; border:0}
+#desk .hour {height:var(--hour-height); grid-template:1fr 1fr / var(--axis) minmax(0,1fr); gap:0; align-items:stretch}
+#desk .hour-label {grid-row:1 / 3; font:550 12px/1.2 var(--mono,monospace); padding:0; color:var(--ink); font-variant-numeric:tabular-nums}
+#desk .half-hour {position:relative; display:block; min-height:0; padding:0; border:0; border-radius:0}
+#desk .half-hour:first-of-type {border-top:1px solid var(--daily-rule)}
+#desk .half-hour.drop {background:#f3d3bd; box-shadow:inset 0 2px var(--daily-orange)}
+#desk .half-hour.drop::after {background:var(--ink); border-radius:2px; z-index:5}
+#desk .time-events {position:absolute; inset:0 0 0 var(--axis); pointer-events:none}
+#desk .time-block {
+  position:absolute; pointer-events:auto; display:flex; flex-direction:column; gap:2px; justify-content:flex-start; align-items:flex-start;
+  overflow:hidden; min-width:0; min-height:0; margin:0; padding:3px 8px 2px;
+  border:1px solid #817d72; border-left:4px solid #817d72; border-radius:3px;
+  color:var(--daily-ink); background:#e9e5d8; box-shadow:none; transform:none; text-align:left;
+}
+#desk .time-block.plan {background:#e2e7dd; border-left-color:#667662}
+#desk .time-block.is-current {background:#23251e; color:#fffaf2; border-color:#23251e; border-left-color:var(--daily-orange)}
+#desk .time-block:hover {border-color:var(--daily-ink); box-shadow:inset 0 0 0 1px var(--daily-ink); transform:none}
+#desk .time-block:focus-visible {z-index:3; outline-offset:-2px}
+#desk .time-block.is-done strong {text-decoration:line-through}
+#desk .time-block small {flex:none; font:550 11px/1.25 var(--mono,monospace); letter-spacing:-.025em; color:inherit; opacity:1}
+#desk .time-block strong {display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:clamp(13px,1.16vw,17px); line-height:1.2; font-weight:690; color:inherit; overflow-wrap:anywhere}
+#desk .time-block.is-short {flex-direction:row; flex-wrap:nowrap; align-items:center; padding-block:0; gap:8px}
+#desk .time-block.is-short strong {-webkit-line-clamp:1}
+#desk .time-kind {display:block; max-width:100%; width:max-content; margin-top:2px; padding:0 4px; font-size:10px; line-height:1.35; border:1px solid currentColor; border-radius:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+#desk .daily-now {position:absolute; left:0; right:0; z-index:3; height:1.5px; background:var(--daily-orange); pointer-events:none}
+#desk .daily-now span {position:absolute; top:50%; transform:translateY(-50%); padding:2px 4px; background:var(--daily-orange); color:white; border-radius:2px; font:650 11px/1.2 var(--mono,monospace)}
+#desk .daily-range {display:flex; justify-content:flex-end; border-top:1px solid var(--daily-rule); padding-top:7px}
+#desk .range-button {background:none; box-shadow:none; border:0; padding:3px 0 3px 8px; font-size:12px; color:var(--muted)}
+#desk .range-button:hover {text-decoration:underline}
+#desk .daily-tasks,.focus-clock {padding:clamp(17px,1.7vw,27px); min-width:0}
+#desk .daily-tasks-head {display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px}
+#desk #daily-list-count {font:550 12px var(--mono,monospace); color:var(--muted)}
+#desk .daily-task {display:flex; align-items:baseline; gap:8px; min-width:0; padding:9px 0; border-bottom:1px solid var(--daily-rule)}
+#desk .daily-task input {appearance:auto; accent-color:var(--ink); width:15px; height:15px; min-width:15px; margin:0; padding:0; align-self:flex-start; margin-top:3px; cursor:pointer}
+#desk .daily-task-title {min-width:0; flex:1; margin:0; padding:0; color:var(--ink); font-size:13px; font-weight:540; line-height:1.5; text-align:left; overflow-wrap:anywhere}
+#desk .daily-task-title:hover {text-decoration:underline; text-underline-offset:3px}
+#desk .daily-task.is-done .daily-task-title {text-decoration:line-through; color:var(--muted)}
+#desk .daily-task small {color:var(--muted); font-size:11px; font-variant-numeric:tabular-nums}
+#desk .daily-task-details {width:17px; padding:0; color:var(--accent)}
+#desk .daily-add {width:100%; min-height:35px; margin-top:12px; padding:6px 9px; text-align:left; border:1px solid var(--line-strong); border-radius:3px; font-size:12px; color:var(--ink)}
+#desk .daily-add:hover {background:#e9e5da}
+#desk .desk-board {padding:0 clamp(16px,2.1vw,32px) 24px}
+#desk .desk-backlog {padding:18px clamp(16px,2.1vw,32px); margin:0; background:none; border:0; border-top:1px solid var(--line-strong); box-shadow:none; border-radius:0}
+#desk .desk-backlog .later-head {margin-bottom:12px}
+#desk .desk-backlog select {color:var(--ink); border:1px solid var(--line-strong); border-radius:3px}
+#desk-message:not(:empty) {margin:0; padding:10px clamp(16px,2.1vw,32px); border-top:1px solid var(--line)}
+#desk-message:empty {display:none}
+
+/* One minute corresponds to one mark on the sixty-minute dial. */
+.focus-clock {--focus-arc:150deg; --dial-ink:#20211d; color:var(--dial-ink); border-bottom:1px solid var(--line-strong)}
+.clock-modes {display:flex;justify-self:start;width:fit-content;margin-top:8px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.clock-modes button {padding:4px 10px;background:var(--paper);color:var(--ink);font-size:12px}
+.clock-modes button[aria-pressed=true] {color:var(--paper);background:var(--ink)}
+.focus-duration {grid-column:1/-1;margin-top:12px;border-top:1px solid var(--line);color:var(--ink);font-size:13px}
+.focus-duration summary {cursor:pointer;padding:10px 0;font-weight:600}
+.focus-duration form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-bottom:10px}
+.focus-duration label {display:grid;gap:4px;color:var(--muted)}
+.focus-duration input {min-width:0;width:100%;padding:7px;background:var(--paper);border:1px solid var(--line);border-radius:3px;color:var(--ink)}
+.focus-duration button {justify-self:start;padding:5px 9px;color:var(--ink);border:1px solid var(--line-strong);background:var(--paper);border-radius:3px}
+.focus-duration p {grid-column:1/-1;margin:0;color:var(--muted)}
+.focus-duration p:empty {display:none}
+.focus-dial {position:relative; display:flex; flex-flow:column; align-items:center; justify-content:center; gap:5px; width:min(100%,210px); aspect-ratio:1; margin:18px auto 20px; isolation:isolate}
+.focus-dial::before,.focus-dial::after {content:""; position:absolute; inset:0; z-index:-1; border-radius:50%; pointer-events:none}
+.focus-dial::before {background:conic-gradient(#e65023 0 var(--focus-arc), transparent var(--focus-arc)); mask:radial-gradient(circle closest-side,transparent calc(100% - 15px),black calc(100% - 14.5px),black calc(100% - 1px),transparent 100%)}
+.focus-dial::after {inset:4px; background:repeating-conic-gradient(from -.3deg,var(--dial-ink) 0 .65deg,transparent .8deg 6deg); mask:radial-gradient(circle closest-side,transparent calc(100% - 8px),black calc(100% - 7.5px))}
+.focus-time {font-family:var(--sans,system-ui,sans-serif); font-size:clamp(30px,3.15vw,48px); font-weight:550; letter-spacing:-.065em; line-height:1.05; font-variant-numeric:tabular-nums}
+.focus-status {font-size:12px; color:var(--muted)}
+.focus-controls {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px}
+.focus-controls button {min-height:34px; padding:4px 6px; color:var(--ink); font-size:13px; font-weight:620; border:1px solid var(--line-strong); border-radius:3px; background:transparent; box-shadow:none}
+.focus-controls button:first-child {background:var(--ink); color:var(--paper)}
+.focus-controls button:disabled {opacity:.55; cursor:default}
+.focus-controls button:enabled:hover {background:#e3ded0; color:var(--ink)}
+@media (max-width:1080px) and (min-width:701px) {
+  #desk .desk-layout {grid-template-columns:minmax(0,1fr) minmax(205px,27%)}
+  #desk .desk-heading {flex-wrap:wrap; gap:12px; align-items:flex-start}
+  #desk .daily-actions {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px}
+  #desk .time-block.is-short {gap:4px}
+}
+@media(max-width:700px) {
+  #desk {--hour-height:50px; --axis:45px}
+  #desk .desk-layout {display:flex; flex-direction:column; gap:0}
+  #desk .daily-main {display:contents}
+  #desk .board-toolbar {order:1}
+  #desk .daily-timeline,#desk .desk-board {order:2}
+  #desk .daily-rail {order:3}
+  #desk .daily-main > .kj-fold,#desk .desk-backlog {order:4}
+  #desk .desk-heading {padding:15px 15px 12px; align-items:flex-start; flex-wrap:wrap; gap:10px}
+  #desk .daily-heading-copy,#desk .daily-actions {width:100%}
+  #desk .daily-actions {display:flex; justify-content:space-between; align-items:center; gap:6px}
+  .kj-phone #desk .daily-actions .desk-switch {display:inline-flex}
+  #desk .desk-switch :is(a,button),#desk .day-controls button,#desk .daily-add,#desk #desk-new,.focus-controls button {min-height:39px}
+  #desk .board-toolbar {margin:0; padding:10px 15px}
+  #desk .daily-timeline,#desk .desk-board {padding-inline:15px}
+  #desk #hour-scroll:not(.full-day) {max-height:min(34svh,300px); overflow-y:auto; scrollbar-width:thin}
+  #desk .daily-rail {border:0; border-top:1px solid var(--line-strong)}
+  #desk .daily-tasks,#desk .focus-clock {padding:15px}
+  #desk .daily-main > .desk-backlog,#desk .kj-fold {margin-top:0; border-radius:0; box-shadow:none}
+  #desk .desk-backlog {padding:12px 15px}
+  #desk .daily-tasks-head {margin-bottom:4px}
+  #desk .daily-task-title {padding:4px 0; font-size:14px}
+  #desk .daily-task {align-items:center; padding:3px 0; min-height:40px}
+  #desk .daily-task input {align-self:center; margin:0; width:18px; height:18px}
+  #desk .hour-label {font-size:11px}
+  #desk .day-controls :is(#desk-prev,#desk-next) {min-width:35px}
+  #desk .time-block {padding-inline:4px}
+  #desk .time-block.is-short {gap:4px}
+  #desk .time-block small {font-size:10px}
+  #desk .focus-clock {display:grid; grid-template-columns:110px minmax(0,1fr); grid-template-rows:auto auto; gap:8px 18px; align-items:end}
+  #desk .focus-clock h2 {grid-column:2; grid-row:1}
+  #desk .clock-modes {grid-column:2; grid-row:2; margin:0}
+  #desk .focus-dial {grid-row:1/4; grid-column:1; width:100%; margin:0}
+  #desk .focus-time {font-size:25px}
+  #desk .focus-status {font-size:10px}
+  #desk .focus-controls {grid-column:2; grid-row:3; align-self:start}
+}

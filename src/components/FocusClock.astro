@@ -1,0 +1,19 @@
+---
+import FocusDuration from './FocusDuration.astro';
+---
+<section class="focus-clock" data-focus-clock aria-label="专注番茄钟">
+  <h2>专注番茄钟</h2>
+  <div class="clock-modes" role="group" aria-label="计时模式">
+    <button type="button" data-focus-mode="focus" aria-pressed="true">专注</button>
+    <button type="button" data-focus-mode="break" aria-pressed="false">短休</button>
+  </div>
+  <div class="focus-dial">
+    <span class="focus-time" role="timer" aria-label="专注剩余时间">25:00</span>
+    <span class="focus-status" role="status">准备专注</span>
+  </div>
+  <div class="focus-controls">
+    <button type="button" data-focus-toggle>开始专注</button>
+    <button type="button" data-focus-reset disabled>重置</button>
+  </div>
+  <FocusDuration />
+</section>

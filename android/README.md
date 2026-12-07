@@ -12,6 +12,14 @@
 
 ## 构建
 
+### 本机界面预览
+
+先在仓库根目录安装网站依赖，再在 `android` 目录运行 `.\gradlew.bat :app:assemblePreview`。可安装的调试签名包位于 `app/build/outputs/apk/preview/app-preview.apk`，应用名称为「课间预览」，可以与正式版共存。这个版本内置构建时的本地工作台，直接打开即可试用，安排和勾选保存在预览应用内。正式账号同步、日历订阅和云端笔记需要联网正式版。
+
+打包前可在仓库根目录运行 `python scripts/sync-study-notes.py --local-preview --root "本机复习资料目录"`。预览包会内置该目录的期末考点库及总览链接的 Markdown 文档，支持离线阅读、搜索和编辑。笔记更改保存在当前预览应用中。
+
+### 联网正式版
+
 源码使用 Java 和系统 WebView。Windows 上准备 JDK 17、Android SDK Platform 35 和 Build Tools 35.0.0，设置 `JAVA_HOME` 与 `ANDROID_HOME`。在本目录执行：
 
 ```powershell

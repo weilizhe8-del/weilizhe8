@@ -71,7 +71,7 @@ public final class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
-        web.setBackgroundColor(getColor(R.color.paper));
+        web.setBackgroundColor(getColor(R.color.desk_paper));
         web.setSaveEnabled(false);
         web.setWebViewClient(new Navigation());
         web.setWebChromeClient(new BrowserControls());
@@ -172,6 +172,7 @@ public final class MainActivity extends Activity {
         }
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+            if (WorkspaceLinks.PREVIEW) return PreviewSite.read(getAssets(), request);
             // POST navigations do not always call shouldOverrideUrlLoading.
             if (request.isForMainFrame() && !WorkspaceLinks.isTrusted(
                     WorkspaceLinks.webAddress(request.getUrl().toString()))) {
@@ -282,7 +283,7 @@ public final class MainActivity extends Activity {
         if (WorkspaceLinks.isSite(page) && "/".equals(page.getPath()) && failure.getVisibility() != View.VISIBLE) {
             checkingDialogBack = true;
             view.evaluateJavascript("(function(){"
-                    + "if(location.origin!=='https://weilizhe8.com'||location.pathname!=='/')return false;"
+                    + "if(location.origin+'/'!=='" + WorkspaceLinks.ROOT + "'||location.pathname!=='/')return false;"
                     + "const dialogs=document.querySelectorAll('dialog[open]');"
                     + "const dialog=dialogs[dialogs.length-1];if(!dialog)return false;"
                     + "if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();"

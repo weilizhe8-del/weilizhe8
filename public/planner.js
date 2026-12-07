@@ -20,10 +20,18 @@ function entriesOn(tasks,key) {
   }
   return entries.sort((a,b)=>(a.time || '99').localeCompare(b.time || '99'));
 }
+function deskDayProgress(tasks,day) {
+  // A task can open and close on the same day. Both appear on the timeline,
+  // but checking it off should count only once.
+  const ids=new Set(tasks.filter(t=>t.date===day || t.openDate===day).map(t=>t.id));
+  const completed=[...ids].filter(id=>done.has(id)).length;
+  return {total:ids.size,completed,percent:ids.size?Math.round(100*completed/ids.size):0};
+}
 function agendaItem(t,label,time) {
   const finished=done.has(t.id);
   const row=button('',()=>showTask(t),'agenda-item'+(finished?' is-done':''));
   const meta=node('small',[label,time,owner(t)].filter(Boolean).join(' · ')+(finished?' · 已完成':''));
+  if(t.submissionChecks) meta.append(' · '+submissionProgress(t));
   const tag=urgencyTag(t);
   if(tag) meta.append(' ',tag);
   row.append(meta,node('strong',t.title));
@@ -91,6 +99,7 @@ function renderCalendar(tasks) {
   const waiting=filtered.filter(t=>!t.date);
   $('undated').replaceChildren(...waiting.map(t=>agendaItem(t,kind[t.type],'')));
   if(!waiting.length) $('undated').append(node('p','暂无待定事项。','empty'));
+  window.renderDeskRail?.(tasks);
 }
 const calendarFilter=$('calendar-filter');
 fillFilter(calendarFilter,'全部课程与项目');

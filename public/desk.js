@@ -23,8 +23,17 @@ const notes = new Map(state.notes || []);
 const taskLinks = new Map(state.links || []);
 const requirementLinks = new Map(state.requirements || []);
 const projectNotes = new Map(state.projectNotes || []);
-const personalPlans = Array.isArray(state.plans) ? state.plans : [];
+let endedCourses = new Set(state.endedCourses || []);
+const personalPlans = (Array.isArray(state.plans) ? state.plans : []).map(t=>upgradeWeeklyPlan(t,done.has(t.id)));
+for(const t of personalPlans) {
+  if(t.submissionChecks) {
+    if(t.submissionChecks.mips && t.submissionChecks.oop) done.add(t.id);
+    else done.delete(t.id);
+  }
+}
 let bookmarks=Array.isArray(state.bookmarks)?state.bookmarks:[];
+let shelfOrder=state.shelfOrder || [];
+let hiddenSites=state.hiddenSites || [];
 let homePlatforms=Array.isArray(state.homePlatforms)?state.homePlatforms:null;
 let timeChanges=state.timeChanges || {};
 let synced = state.synced === true;
@@ -57,7 +66,9 @@ let cloudCheckpoint = state.cloud || null;
 function personalData() {
   return {done:[...done], notes:[...notes], links:[...taskLinks], requirements:[...requirementLinks],
     projectNotes:[...projectNotes], plans:personalPlans, synced,
+    ...(endedCourses.size ? {endedCourses:[...endedCourses]} : {}),
     ...(bookmarks.length?{bookmarks}:{}),
+    ...(shelfOrder.length?{shelfOrder}:{}), ...(hiddenSites.length?{hiddenSites}:{}),
     ...(homePlatforms!==null?{homePlatforms}:{}),
     ...(Object.keys(timeChanges).length?{timeChanges}:{})};
 }
@@ -131,6 +142,17 @@ function when(t) {
   return t.date+' '+time+' · '+(t.kind || kind[t.type]);
 }
 function source(t) { return t.source || '个人安排'; }
+function upgradeWeeklyPlan(t,wasDone) {
+  if(t.submissionChecks || t.type!=='plan' || t.studyFor ||
+    t.title!=='提交 MIPS、OOP 作业并核查提交结果' || !t.date || calendarDate(t.date).getUTCDay()!==5) return t;
+  const oldBrief='MIPS 提交入口：点「查看原文」。OOP 提交入口：点「去提交」。两门作业交完后，分别查看本周作业的提交记录，核对文件和提交状态。';
+  return {...t,brief:t.brief===oldBrief?'分别检查本周作业的提交记录，确认文件和状态后勾选对应课程。':t.brief,
+    submissionChecks:{mips:wasDone,oop:wasDone}};
+}
+function submissionProgress(t) {
+  const count=Number(t.submissionChecks.mips)+Number(t.submissionChecks.oop);
+  return '已核查 '+count+' / 2'+(count===2?' · 本周已完成':'');
+}
 // Time pressure for unfinished dated items, relative to the current Shanghai date and time.
 function urgency(t) {
   if (!t.date || done.has(t.id)) return null;
@@ -144,22 +166,52 @@ function urgency(t) {
 }
 function urgencyTag(t) { const u=urgency(t); return u ? node('span',u.label,'tag '+u.cls) : null; }
 
+let taskOpenRequest=0;
 function showTask(t) {
+  const request=++taskOpenRequest;
+  const notebook=window.studyNotebook;
+  const previousRoute=location.hash;
+  const openLinkedNote=()=>{
+    if (request!==taskOpenRequest || location.hash!==previousRoute) return;
+    const doc=notebook.findTask(t.id);
+    if (!doc) return showTaskDetails(t);
+    if ($('detail').open) $('detail').close();
+    location.hash='notebook/'+encodeURIComponent(doc.id);
+  };
+  if (notebook?.findTask(t.id)) return openLinkedNote();
+  if (notebook && t.id.startsWith('final-review-')) {
+    notebook.ready().then(openLinkedNote,()=>{
+      if (request===taskOpenRequest && location.hash===previousRoute) showTaskDetails(t);
+    });
+    return;
+  }
+  showTaskDetails(t);
+}
+window.addEventListener('notebook-task',event=>{
+  const task=list().find(t=>t.id===event.detail);
+  if (!task) return;
+  event.preventDefault();
+  ++taskOpenRequest;
+  showTaskDetails(task,true);
+});
+function showTaskDetails(t,fromNotebook=false) {
   selected=t;
   $('detail-course').textContent=owner(t)+' / '+source(t);
   $('detail-title').textContent=t.title;
   $('detail-meta').textContent=[when(t),t.place,t.original && '已延期 · 原截止 '+t.original+' '+t.time].filter(Boolean).join('\n');
   $('detail-brief').textContent=t.brief || '自行安排的项目节点';
+  $('detail-brief').parentElement.hidden=fromNotebook;
   $('next-step').value=notes.get(t.id) ?? t.note ?? '';
   $('save-status').textContent='进度保存在当前浏览器';
   $('toggle-done').textContent=done.has(t.id) ? '恢复为待处理' : t.type==='deadline' ? '手动标记已提交' : '标记已完成';
+  $('toggle-done').hidden=Boolean(t.submissionChecks);
   $('personal-actions').hidden=!personalPlans.includes(t);
   renderLinks(t);
   if (t.studyFor) {
     const original=list().find(item=>item.id===t.studyFor);
     if (original) $('detail-links').prepend(button('查看原事项 · '+original.title,()=>showTask(original),'tool-link'));
   } else if (t.date && t.time && ['attendance','plan'].includes(t.type)) {
-    $('detail-links').prepend(button('调整时段',()=>openSession(t,true),'secondary'));
+    $('detail-links').prepend(button('调整时段',()=>openSession(selected,true),'secondary'));
   } else if (canScheduleStudy(t)) {
     $('detail-links').prepend(button('安排学习时段',()=>openSession(t),'secondary'));
   }
@@ -198,6 +250,42 @@ function urlField(t, map, label, action) {
 }
 function renderLinks(t) {
   const box=$('detail-links'); box.replaceChildren();
+  if(t.submissionChecks) {
+    const progress=node('p',submissionProgress(t),'submission-progress');
+    progress.setAttribute('role','status');
+    const section=node('section',null,'submission-list');
+    section.append(progress);
+    for(const [key,links] of [['mips',requirementLinks],['oop',taskLinks]]) {
+      const name=key.toUpperCase();
+      const row=node('div',null,'submission-row');
+      const url=httpUrl(links.get(t.id));
+      const label=node('label');
+      const check=node('input');
+      check.type='checkbox';check.checked=t.submissionChecks[key];
+      check.setAttribute('aria-label',name+' 已核查');
+      check.onchange=()=>{
+        const current=personalPlans.find(plan=>plan.id===t.id);
+        const updated={...current,submissionChecks:{...current.submissionChecks,[key]:check.checked}};
+        const data=personalData();
+        data.plans=personalPlans.map(plan=>plan.id===t.id?updated:plan);
+        data.done=data.done.filter(id=>id!==t.id);
+        if(updated.submissionChecks.mips && updated.submissionChecks.oop) data.done.push(t.id);
+        try { installPersonalData(data); }
+        catch(error) { check.checked=current.submissionChecks[key]; $('save-status').textContent='保存失败：'+error.message; return; }
+        selected=updated;
+        progress.textContent=submissionProgress(updated);
+        $('save-status').textContent='核查进度已保存';
+        render();
+      };
+      label.append(check,'已核查');
+      const portal=url?link('打开提交站',url):button('添加入口',()=>openEntryForm(selected));
+      portal.setAttribute('aria-label',name+(url?' 打开提交站':' 添加提交入口'));
+      row.append(node('strong',name+' 作业'),portal,label);
+      section.append(row);
+    }
+    box.append(section);
+    return;
+  }
   const project=projectsById.get(t.project);
   if(project) {
     const group=node('div',null,'resource-group');
@@ -239,24 +327,41 @@ function renderInbox(tasks) {
   if(!matches.length) $('rows').append(node('p','这个范围内暂无事项。','empty'));
 }
 function route() {
-  const pages=['overview','desk','calendar','inbox','projects','courses','tools'];
+  const pages=['overview','desk','calendar','inbox','projects','courses','tools','notebook','focus','todos','review'];
   const hash=location.hash.slice(1);
-  const page=pages.includes(hash)?hash:'overview';
+  const datedPlan=hash.startsWith('desk/') && validDate(hash.slice(5));
+  const landing=!hash && matchMedia('(max-width:700px)').matches?'desk':'overview';
+  const page=datedPlan?'desk':hash.startsWith('notebook/')?'notebook':pages.includes(hash)?hash:landing;
+  if(datedPlan) {selectedDay=hash.slice(5);boardStart=selectedDay;}
   for(const section of document.querySelectorAll('main > section')) section.hidden=section.id!==page;
-  for(const a of document.querySelectorAll('nav a')) {
+  for(const a of document.querySelectorAll('.top nav a')) {
     if(a.hash==='#'+page) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
   }
-  if (page==='desk') renderWorkspace(list());
+  if (page==='desk') {
+    const tasks=list();
+    renderWorkspace(tasks);
+    window.renderDeskRail?.(tasks);
+  }
   if (page==='tools') renderBookmarks();
   if (page==='overview') renderOverview(list());
+  if (page==='focus') window.renderMobileFocus?.(list());
+  if (page==='todos' || page==='review') window.renderMobileTasks?.(list());
 }
-function render() { if (!$('tools').hidden) renderBookmarks(); const tasks=list(); renderCalendar(tasks); renderInbox(tasks); renderProjects(tasks); renderWorkspace(tasks); renderOverview(tasks); }
+function render() {
+  const tasks=list();
+  renderCourseStatus();
+  if (!$('tools').hidden) renderBookmarks();
+  renderCalendar(tasks); renderInbox(tasks); renderProjects(tasks); renderWorkspace(tasks); renderOverview(tasks);
+  if (!$('focus').hidden) window.renderMobileFocus?.(tasks);
+  if (!$('todos').hidden || !$('review').hidden) window.renderMobileTasks?.(tasks);
+}
 function syncInfo(text) {
   if (text) $('sync-info').textContent=text;
 }
 
 $('next-step').oninput=e=>{notes.set(selected.id,e.target.value);$('save-status').textContent=persist()?'已保存到本浏览器':'仅在本次打开期间保留';};
 function toggleTaskDone(t) {
+  if(t.submissionChecks) {showTask(t);return false;}
   if(done.has(t.id)) done.delete(t.id); else done.add(t.id);
   const saved=persist();
   render();
@@ -266,12 +371,46 @@ $('toggle-done').onclick=()=>{toggleTaskDone(selected);$('detail').close();};
 for(const b of document.querySelectorAll('.close')) b.onclick=()=>b.closest('dialog').close();
 
 fillFilter($('course-filter'),'全部课程与项目');
+const courseControls=new Map();
+function renderCourseStatus() {
+  const activeGrid=$('course-grid'), endedGrid=$('ended-course-grid');
+  const focused=document.activeElement;
+  const counts=new Map([[activeGrid,0],[endedGrid,0]]);
+  for(const [id,{card,status,toggle}] of courseControls) {
+    const ended=endedCourses.has(id);
+    const grid=ended?endedGrid:activeGrid;
+    const index=counts.get(grid);
+    if(grid.children[index]!==card) grid.insertBefore(card,grid.children[index] || null);
+    counts.set(grid,index+1);
+    card.classList.toggle('course-ended',ended);
+    status.textContent=ended?'已结课':'在上课';
+    toggle.textContent=ended?'撤销结课':'结课';
+  }
+  for(const [grid,count] of counts) {
+    grid.parentElement.hidden=count===0;
+    $(grid===activeGrid?'active-course-count':'ended-course-count').textContent=count+' 门';
+  }
+  $('jump-ended-courses').hidden=!counts.get(activeGrid) || !counts.get(endedGrid);
+  if(focused?.closest('.course-card') && document.activeElement!==focused) focused.focus({preventScroll:true});
+}
+$('jump-ended-courses').onclick=()=>$('ended-course-heading').focus();
 for(const [n,c] of courseByNumber) {
   const card=node('article',null,'course-card');
-  card.append(node('small',c.credits+' 学分'),node('h2',c.name),node('p',c.components.map(s=>s.name+' '+s.weight+'%').join(' · ') || '暂无考核构成'),
+  const status=node('span',null,'course-status');
+  const toggle=button('',()=>{
+    const next=new Set(endedCourses);
+    if(next.has(c.id)) next.delete(c.id); else next.add(c.id);
+    try { installPersonalData({...personalData(),endedCourses:[...next]}); }
+    catch { $('course-status-message').textContent='结课状态保存失败，请刷新后重试。'; return; }
+    renderCourseStatus();
+    $('course-status-message').textContent=c.name+' · '+status.textContent;
+  });
+  const head=node('div',null,'course-card-head');
+  head.append(status,node('small',c.credits+' 学分'),toggle);
+  courseControls.set(c.id,{card,status,toggle});
+  card.append(head,node('h3',c.name),node('p',c.components.map(s=>s.name+' '+s.weight+'%').join(' · ') || '暂无考核构成'),
     button('查看课程安排 →',()=>{$('course-filter').value='c:'+n;showingDone=false;render();location.hash='inbox';}));
   for(const p of projectCatalog.filter(p=>p.courses?.includes(n))) card.append(node('br'),button(p.name+' ↗',()=>openProject(p)));
-  $('course-grid').append(card);
 }
 $('shortcuts').className='quick-links';
 for(const name of ['GitHub','Google Scholar','arXiv','Overleaf']) { const t=tools.find(v=>v.name===name); if(t) $('shortcuts').append(link(t.name,t.url)); }
@@ -291,3 +430,5 @@ $('reset').onclick=()=>{
   render(); syncInfo('演示数据已重置为示例快照。');
 };
 window.addEventListener('hashchange',route);
+document.addEventListener('DOMContentLoaded',route,{once:true});
+matchMedia('(max-width:700px)').addEventListener('change',()=>{if (!location.hash) route();});

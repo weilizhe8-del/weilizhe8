@@ -19,6 +19,19 @@ function validateBackupData(data) {
   const validTime=value=>typeof value==='string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
   const changes={};
   const savedSites=[];
+  const shelfSettings={};
+  if(data.endedCourses!==undefined) {
+    const known=new Set([...courseByNumber.values()].map(c=>c.id));
+    checkBackup(Array.isArray(data.endedCourses) && data.endedCourses.every(id=>known.has(id)) &&
+      new Set(data.endedCourses).size===data.endedCourses.length,'已结课的课程编号无效或重复。');
+  }
+  for(const field of ['shelfOrder','hiddenSites']) {
+    if(data[field]===undefined) continue;
+    checkBackup(Array.isArray(data[field]),'工具架设置格式无效。');
+    const urls=data[field].map(url=>typeof url==='string' && httpUrl(url));
+    checkBackup(urls.every(Boolean) && new Set(urls).size===urls.length,'工具架网址无效或重复。');
+    if(urls.length) shelfSettings[field]=urls;
+  }
   let savedPlatforms;
   if(data.homePlatforms!==undefined) {
     checkBackup(Array.isArray(data.homePlatforms),'首页常用平台列表无效。');
@@ -47,6 +60,8 @@ function validateBackupData(data) {
   for (const t of data.plans) {
     checkBackup(t && typeof t.id==='string' && /^[\w-]+$/.test(t.id) && !ids.has(t.id), '安排编号缺失或重复。');
     checkBackup(typeof t.title==='string' && t.title.trim() && Object.hasOwn(kind,t.type), '安排标题或类型无效。');
+    if(t.submissionChecks!==undefined) checkBackup(typeof t.submissionChecks?.mips==='boolean' &&
+      typeof t.submissionChecks?.oop==='boolean','作业核查状态无效。');
     checkBackup((t.date===null || validDate(t.date)) && (!t.time || (/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t.time) && t.date)), '安排日期或时刻无效。');
     checkBackup(Array.isArray(t.courses) && t.courses.every(c=>courseByNumber.has(c)) && (!t.project || projectsById.has(t.project)), '备份中的课程或项目无法识别。');
     checkBackup(['time','source','brief','project'].every(k=>t[k]===undefined || typeof t[k]==='string'), '安排字段格式无效。');
@@ -70,11 +85,18 @@ function validateBackupData(data) {
       seen.add(id);
     }
   }
-  const plans=data.plans.map(t=>({id:t.id,title:t.title,type:t.type,date:t.date,time:t.time || '',courses:t.courses,
+  const finished=new Set(data.done);
+  const plans=data.plans.map(t=>upgradeWeeklyPlan(t,finished.has(t.id))).map(t=>({id:t.id,title:t.title,type:t.type,date:t.date,time:t.time || '',courses:t.courses,
     project:t.project || '',source:t.source || '',brief:t.brief || '',
+    ...(t.submissionChecks?{submissionChecks:{mips:t.submissionChecks.mips,oop:t.submissionChecks.oop}}:{}),
     ...(t.studyFor ? {studyFor:t.studyFor} : {}),...(t.endTime ? {endTime:t.endTime} : {})}));
-  return {plans,done:data.done,notes:data.notes,links:data.links,requirements:data.requirements,projectNotes:data.projectNotes,synced:data.synced,
+  for(const t of plans) if(t.submissionChecks) {
+    if(t.submissionChecks.mips && t.submissionChecks.oop) finished.add(t.id);
+    else finished.delete(t.id);
+  }
+  return {plans,done:[...finished],notes:data.notes,links:data.links,requirements:data.requirements,projectNotes:data.projectNotes,synced:data.synced,
     ...(Object.keys(changes).length?{timeChanges:changes}:{}),...(savedSites.length?{bookmarks:savedSites}:{}),
+    ...shelfSettings,...(data.endedCourses?.length?{endedCourses:[...data.endedCourses]}:{}),
     ...(savedPlatforms!==undefined?{homePlatforms:savedPlatforms}:{})};
 }
 function summary(data) {

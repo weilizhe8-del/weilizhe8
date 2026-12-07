@@ -1,0 +1,131 @@
+.kj-web .handheld-tasks {
+  --ht-ink: var(--ink, #20211d);
+  --ht-muted: var(--muted, #615f54);
+  --ht-rule: var(--line, #c5c1b5);
+  --ht-paper: var(--paper, #faf8f1);
+  --ht-orange: var(--orange, #dc4c20);
+  width: 100%; max-width: 800px; margin-inline: auto;
+  padding: clamp(20px, 4vw, 48px) clamp(15px, 4vw, 40px) 32px;
+  color: var(--ht-ink);
+}
+.handheld-tasks button, .handheld-tasks input { font: inherit; color: inherit; }
+.handheld-tasks .ht-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 6px 10px; margin-bottom: 17px;
+}
+.handheld-tasks .ht-head h1 {
+  margin: 0; font-size: clamp(28px, 6.6vw, 42px); letter-spacing: -.055em; line-height: 1.18;
+}
+.ht-head > p, .ht-list-head > span, .ht-progress-line > span, .ht-review-detail > p {
+  color: var(--ht-muted); font-size: 13px; line-height: 1.45;
+}
+.ht-head > p { grid-column: 1 / -1; }
+.handheld-tasks .ht-switch {
+  display: inline-flex; align-items: stretch; border: 1px solid var(--ht-ink);
+  border-radius: 4px; overflow: hidden;
+}
+.ht-switch button, .handheld-tasks .ht-this-week {
+  min-height: 38px; padding: 5px 10px;
+  border: 0; background: transparent; font-size: 14px; font-weight: 680; white-space: nowrap;
+}
+.ht-switch button + button { border-left: 1px solid var(--ht-ink); }
+.ht-switch button[aria-pressed=true] { background: var(--ht-ink); color: var(--ht-paper); }
+.ht-switch button:focus-visible { outline-offset: -3px; }
+.ht-switch button[aria-pressed=true]:focus-visible { outline-color: var(--ht-paper); }
+.handheld-tasks .ht-this-week { border: 1px solid var(--ht-ink); border-radius: 4px; }
+.ht-this-week:disabled { opacity: .5; cursor: default; }
+
+.ht-progress-card, .ht-review-summary {
+  overflow: hidden; border: 1.5px solid var(--ht-ink); border-radius: 5px;
+}
+.ht-progress-main, .ht-review-summary { padding: 13px 12px 14px; }
+.handheld-tasks .ht-progress-main h2, .handheld-tasks .ht-review-summary > h2 {
+  font-size: 15px; line-height: 1.3; font-weight: 700;
+}
+.ht-progress-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-block: 4px 8px; }
+.ht-progress-line > strong {
+  font: 620 clamp(43px, 12vw, 68px)/1.08 Inter, "Segoe UI", sans-serif;
+  letter-spacing: -.065em; font-variant-numeric: tabular-nums;
+}
+.ht-progress-line > span { text-align: right; }
+.ht-progress-track { position: relative; height: 13px; background: var(--ht-ink); border-radius: 2px; overflow: hidden; }
+.ht-progress-track::after {
+  content: ""; position: absolute; pointer-events: none; inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), rgb(250 248 241 / .22) calc(10% - 1px) 10%);
+}
+.ht-progress-track progress {
+  display: block; width: 100%; height: 100%; appearance: none; border: 0; border-radius: 0;
+  background: var(--ht-ink); color: var(--ht-orange);
+}
+.ht-progress-track progress::-webkit-progress-bar { background: var(--ht-ink); }
+.ht-progress-track progress::-webkit-progress-value { background: var(--ht-orange); }
+.ht-progress-track progress::-moz-progress-bar { background: var(--ht-orange); }
+.ht-habits { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px 11px; border-top: 1px solid var(--ht-rule); }
+.ht-habits > span { font-size: 12px; font-weight: 700; margin-right: 3px; }
+.handheld-tasks .ht-habits button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 4px 7px;
+  border: 1px solid var(--ht-ink); border-radius: 4px; font-size: 13px; font-weight: 600;
+}
+.ht-habits button::before { content: ""; display: inline-block; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 2px; }
+.handheld-tasks .ht-habits button[aria-pressed=true] { color: var(--ht-paper); background: var(--ht-ink); }
+.ht-habits button[aria-pressed=true]::before { content: "✓"; height: auto; width: auto; border: 0; color: #ff8351; font-weight: 800; }
+.ht-list-section, .ht-review-days { margin-top: 20px; }
+.ht-list-head, .ht-review-detail { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.handheld-tasks .ht-list-head > h2 { font-size: clamp(22px, 5.5vw, 29px); letter-spacing: -.05em; line-height: 1.3; }
+.ht-list-head { padding-bottom: 8px; border-bottom: 1px solid var(--ht-ink); }
+.ht-list { list-style: none; padding: 0; margin: 0; }
+.ht-row {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center;
+  column-gap: 4px; min-height: 56px; border-bottom: 1px solid var(--ht-rule);
+}
+.handheld-tasks .ht-item {
+  min-width: 0; padding: 8px 0; min-height: 50px; text-align: left;
+  display: flex; flex-direction: column; align-items: start; justify-content: center;
+}
+.ht-item-name { font-size: 16px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ht-item-meta, .ht-time { color: var(--ht-muted); font-size: 12px; line-height: 1.45; }
+.ht-row.is-done .ht-item-name { color: var(--ht-muted); text-decoration: line-through; }
+.handheld-tasks .ht-check, .handheld-tasks .ht-inspect, .ht-mark {
+  grid-column: 1; display: grid; place-content: center; width: 34px; height: 44px; margin: 0; padding: 0;
+}
+.handheld-tasks .ht-check { appearance: none; border: none; background: transparent; cursor: pointer; }
+.ht-check::before {
+  content: ""; display: grid; place-items: center; width: 18px; height: 18px;
+  border: 1.5px solid var(--ht-ink); border-radius: 3px; box-sizing: border-box;
+}
+.ht-check:checked::before { content: "✓"; background: var(--ht-muted); border-color: var(--ht-muted); color: white; font: 700 13px/1 sans-serif; }
+.handheld-tasks .ht-inspect, .ht-mark { font-size: 19px; font-weight: 700; }
+.ht-row.is-done .ht-mark { color: var(--ht-muted); }
+.ht-empty { padding: 16px 0; font-size: 14px; color: var(--ht-muted); border-bottom: 1px solid var(--ht-rule); }
+.ht-add { margin-top: 12px; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 3px; border: 1.5px solid var(--ht-ink); border-radius: 4px; padding: 3px; }
+.ht-add > span { padding-left: 7px; font-size: 18px; }
+.ht-add input { min-width: 0; width: 100%; min-height: 40px; padding: 3px; border: none; background: transparent; font-size: 16px; }
+.ht-add input:focus-visible { outline: 0; }
+.ht-add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.handheld-tasks .ht-add button { min-height: 38px; min-width: 54px; background: #b93b12; color: white; border-radius: 3px; font-size: 14px; font-weight: 680; }
+.ht-status { color: var(--ht-muted); font-size: 13px; }
+.ht-status:not(:empty) { margin-top: 6px; }
+
+.ht-stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); margin: 14px -12px -14px; border-top: 1px solid var(--ht-rule); }
+.ht-stats > div { min-width: 0; padding: 10px 12px; }
+.ht-stats > div + div { border-left: 1px solid var(--ht-rule); }
+.ht-stats dt { color: var(--ht-muted); font-size: 12px; }
+.ht-stats dd { margin: 3px 0 0; font-size: 19px; line-height: 1.3; font-weight: 650; }
+.ht-week-control { display: flex; }
+.handheld-tasks .ht-week-control button { min-width: 44px; min-height: 40px; padding: 0 8px; font-size: 21px; }
+.ht-review-days .ht-list-head { align-items: center; padding-bottom: 2px; }
+.ht-week { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 2px; padding-block: 8px; border-bottom: 1px solid var(--ht-rule); }
+.handheld-tasks .ht-week-day { display: grid; min-width: 0; gap: 4px; justify-items: center; padding: 5px 0; border-radius: 3px; }
+.ht-week-day small, .ht-week-day span { font-size: 11px; }
+.ht-week-day strong { font-size: 18px; font-weight: 650; }
+.ht-week-day[aria-current=date] strong { text-decoration: underline var(--ht-orange) 2px; text-underline-offset: 2px; }
+.ht-week-day[aria-pressed=true] { color: var(--ht-paper); background: var(--ht-ink); }
+.ht-review-detail { flex-wrap: wrap; padding-block: 15px 7px; }
+.ht-review-detail h3 { font-size: 18px; }
+.ht-review-detail a { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.ht-review-detail > p { width: 100%; }
+@media (max-width: 340px) {
+  .kj-web .handheld-tasks { padding-inline: 12px; }
+  .handheld-tasks .ht-switch button { padding-inline: 7px; }
+  .ht-habits { gap: 4px; }
+}
