@@ -121,7 +121,12 @@ function renderNode(node, context) {
     for (const formula of label.querySelectorAll('[data-nb-tex]')) formula.replaceWith(formula.dataset.nbTex);
     const text = label.textContent.trim();
     el.id = headingPrefix + context.slugger.slug(slug(text) ? text : 'section');
-    context.headings.push({ text, id: el.id, level: Number(tag[1]) });
+    const display = document.createDocumentFragment();
+    const copy = el.cloneNode(true);
+    for (const link of copy.querySelectorAll('a')) link.replaceWith(...link.childNodes);
+    for (const node of copy.querySelectorAll('[id]')) node.removeAttribute('id');
+    display.append(...copy.childNodes);
+    context.headings.push({ text, id: el.id, level: Number(tag[1]), label: display });
   } else if (tag === 'code' && props.className?.[0]?.startsWith('language-')) {
     el.className = props.className[0];
   } else if (tag === 'ol' && Number.isInteger(props.start)) {

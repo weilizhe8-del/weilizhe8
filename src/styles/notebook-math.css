@@ -1,12 +1,21 @@
 .nb-prose .nb-math-inline {
-  display: inline-block;
+  display: inline;
+  max-width: none;
+  overflow: visible;
+  vertical-align: baseline;
+}
+.nb-prose .nb-math-inline[data-nb-tex^="$$"] {
+  display: block;
   max-width: 100%;
   overflow-x: auto;
-  vertical-align: middle;
+  overflow-y: hidden;
+  margin: .5em 0;
+  padding: .25em 0;
 }
 .nb-prose .nb-math-display {
   max-width: 100%;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: .35em 0;
   margin: .85em 0;
 }

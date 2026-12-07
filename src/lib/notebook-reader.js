@@ -138,12 +138,14 @@ function drawOutline(doc, headings) {
   el('outline').hidden = !items.length;
   if (!items.length) return;
   const links = new Map();
-  for (const {id, text, level} of items) {
+  for (const {id, text, level, label} of items) {
     const li = document.createElement('li');
     li.toggleAttribute('data-nested', level > 2);
     const a = document.createElement('a');
     a.href = routeFor(doc.id, id);
-    a.textContent = text;
+    if (label) a.append(label.cloneNode(true));
+    else a.textContent = text;
+    a.title = text.replace(/\$+/g, '');
     links.set(id, a);
     li.append(a);
     list.append(li);
@@ -286,6 +288,20 @@ el('library-toggle').onclick = () => {
   const open = !el('library').hasAttribute('data-open');
   setLibrary(open);
   if (open) el('library').scrollIntoView({block:'start'});
+};
+const libraryPreference = 'kejian.notebook.library.collapsed';
+function setLibraryCollapsed(collapsed) {
+  root.toggleAttribute('data-library-collapsed', collapsed);
+  const button = el('library-collapse');
+  button.setAttribute('aria-expanded', String(!collapsed));
+  button.title = collapsed ? '展开课程目录' : '收起课程目录';
+  button.setAttribute('aria-label', button.title);
+}
+try { setLibraryCollapsed(localStorage.getItem(libraryPreference) === '1'); } catch { setLibraryCollapsed(false); }
+el('library-collapse').onclick = () => {
+  const collapsed = el('library-collapse').getAttribute('aria-expanded') === 'true';
+  setLibraryCollapsed(collapsed);
+  try { localStorage.setItem(libraryPreference, collapsed ? '1' : '0'); } catch {}
 };
 el('task').onclick = () => {
   if (!current?.taskId) return;

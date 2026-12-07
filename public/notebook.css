@@ -223,7 +223,6 @@ body:has(#nb-editor[open]) { overflow: hidden; }
 
 @media (min-width: 701px) {
   #notebook .nb-prose {
-    max-width: 72ch;
     line-height: 1.75;
   }
 }
@@ -281,10 +280,6 @@ body:has(#nb-editor[open]) { overflow: hidden; }
 
 #notebook .nb-prose tbody tr:hover td {
   background: rgba(230, 226, 214, .28);
-}
-
-#notebook .nb-prose td .nb-math-inline {
-  padding-block: 4px;
 }
 
 /* Transitions for folders, files, outline links, and buttons */
@@ -374,5 +369,69 @@ body:has(#nb-editor[open]) { overflow: hidden; }
 
   #notebook :is(.nb-tools, .nb-article-tools, .nb-edit-actions, .nb-message) button:active:not(:disabled) {
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Round 2: Collapsible library, wide tables, outline math & subtler links
+   ========================================================================== */
+#notebook #nb-library-collapse { display: none; }
+@media (min-width: 701px) {
+  #notebook .nb-library-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  #notebook #nb-library-collapse {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; padding: 0;
+    border: 1px solid var(--nb-line); border-radius: 4px; background: var(--nb-paper); color: var(--nb-ink);
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+  #notebook #nb-library-collapse:hover { background: var(--nb-wash); border-color: var(--nb-ink); }
+  #notebook #nb-library-collapse svg { transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
+  #notebook[data-library-collapsed] #nb-library-collapse svg { transform: scaleX(-1); }
+  #notebook .nb-layout { transition: grid-template-columns 220ms cubic-bezier(.22, 1, .36, 1); }
+  #notebook[data-library-collapsed] .nb-layout { grid-template-columns: 50px minmax(0, 1fr); }
+  #notebook[data-library-collapsed] .nb-library { padding: 18px 9px; }
+  #notebook[data-library-collapsed] .nb-library-inner > :not(.nb-library-head) { display: none; }
+  #notebook[data-library-collapsed] .nb-library-head { flex-direction: column; gap: 14px; }
+  #notebook[data-library-collapsed] .nb-library-head .nb-label {
+    writing-mode: vertical-rl; letter-spacing: .25em; color: var(--nb-muted); font-size: 13px; font-weight: 650;
+  }
+}
+@media (min-width: 1330px) {
+  #notebook[data-library-collapsed] .nb-layout:has(.nb-outline:not([hidden])) {
+    grid-template-columns: 50px minmax(0, 1fr) clamp(145px, 13vw, 205px);
+  }
+}
+
+#notebook .nb-page { container-type: inline-size; }
+@media (min-width: 851px) {
+  #notebook .nb-prose .nb-table-scroll {
+    --nb-wide: max(100%, min(100cqi - 2rem, 68rem));
+    width: var(--nb-wide);
+    max-width: none;
+    margin-inline: calc((100% - var(--nb-wide)) / 2);
+    scrollbar-width: thin;
+  }
+}
+
+#notebook .nb-outline .katex { font-size: 1em; }
+#notebook .nb-outline .nb-math-inline { white-space: normal; }
+
+html.kj-web #notebook .nb-prose a {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgba(172, 57, 22, .32);
+  text-underline-offset: .26em;
+  transition: text-decoration-color 150ms ease, color 150ms ease;
+}
+html.kj-web #notebook .nb-prose a:hover,
+html.kj-web #notebook .nb-prose a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #notebook .nb-layout,
+  #notebook #nb-library-collapse,
+  #notebook #nb-library-collapse svg,
+  html.kj-web #notebook .nb-prose a {
+    transition: none !important;
   }
 }
