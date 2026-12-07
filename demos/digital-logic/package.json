@@ -1,0 +1,7 @@
+{
+  "name": "digital-logic-notebook-demo",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "preview": "node serve.mjs" },
+  "dependencies": { "katex": "0.16.22", "marked": "15.0.12", "mermaid": "11.4.1" }
+}

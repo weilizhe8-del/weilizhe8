@@ -5,3 +5,12 @@ dist/
 .wrangler/
 
 /demos/student-desk/*.local.js
+
+# Local artifacts, private study material and unrelated work
+/output/
+/review_300/
+/review_team2/
+/.claude/
+/.superpowers/
+/demos/student-desk/
+/demos/*/.npm-cache/
